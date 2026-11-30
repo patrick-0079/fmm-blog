@@ -1,0 +1,130 @@
+@font-face {
+  font-family: "Nemu Celebration Glyphs";
+  src: url("/fonts/celebration-glyphs.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+4E50, U+5FEB, U+FF01;
+}
+
+.celebration[hidden] { display: none; }
+
+.celebration {
+  --celebration-paper: #fff4e9;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(46px, 6vw, 90px) clamp(34px, 6.2vw, 144px);
+  border: 1px solid #d5aa9f;
+  background: var(--celebration-paper);
+}
+
+.celebration-art { position: absolute; z-index: -3; inset: 0 0 0 26%; }
+.celebration-art img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 43%; }
+
+.celebration::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #fff5e9 4%, #fff0e6 28%, rgb(255 239 230 / .94) 35%, rgb(255 239 230 / .54) 47%, transparent 64%),
+    linear-gradient(0deg, rgb(237 177 164 / .24), transparent 34%);
+}
+
+.celebration::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 20px;
+  border: 1px solid rgb(176 128 102 / .3);
+  outline: 1px solid rgb(167 117 89 / .44);
+  outline-offset: 5px;
+  pointer-events: none;
+}
+
+.celebration-copy { position: relative; max-width: 66%; }
+.celebration-name { display: flex; align-items: center; gap: 11px; color: #744154; font-size: .88rem; font-weight: 600; letter-spacing: .14em; }
+.celebration-name svg { width: 21px; height: 21px; color: #a15e70; }
+.celebration-name i { font: italic 1rem var(--latin); letter-spacing: .07em; color: #985472; }
+.celebration-dates { display: flex; align-items: center; gap: 11px; margin-top: 18px; color: #805340; font: .88rem/1.25 var(--latin); letter-spacing: .2em; }
+.celebration-dates span { width: 22px; height: 1px; background: #b8866d; }
+
+#celebration-title {
+  margin: 21px 0 0;
+  color: #542d3f;
+  font: 700 clamp(2.45rem, 5.65vw, 5.5rem)/1.23 "Nemu Celebration Glyphs", var(--serif);
+  letter-spacing: -.065em;
+}
+
+#celebration-title:focus { outline: none; }
+#celebration-title span:first-child { margin-bottom: 4px; font-size: .72em; letter-spacing: -.055em; }
+#celebration-title strong { font-weight: inherit; color: #9c3f5b; }
+.celebration-thanks { margin-top: 23px; color: #714a53; font-size: 1.06rem; line-height: 1.7; letter-spacing: .06em; }
+
+.celebration-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; }
+.celebration-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+.celebration-links .ticket { background: #903d57; border-bottom: 2px solid #6b2e42; padding-inline: 18px; font-size: .88rem; }
+.celebration-links .ticket:hover { background: #783149; }
+.celebration-link { color: #823d54; font-size: .88rem; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.celebration-link:hover { color: #542d3f; }
+
+.celebration-stamp {
+  position: absolute;
+  right: 4.2%;
+  bottom: 9%;
+  width: clamp(84px, 9.5vw, 134px);
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  transform: rotate(11deg);
+  border: 4px double #b08066;
+  border-radius: 50%;
+  background: rgb(255 245 233 / .92);
+  box-shadow: 0 3px 12px rgb(116 57 80 / .14);
+  color: #88513d;
+}
+
+.celebration-stamp i { font: italic clamp(2rem, 3.5vw, 3.15rem)/.9 var(--latin); letter-spacing: -.1em; }
+.celebration-stamp small { margin-top: 5px; font: 700 .59rem/1.65 var(--latin); letter-spacing: .13em; }
+
+.celebration-petals { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.celebration-petals span { position: absolute; left: var(--x); top: var(--y); color: rgb(145 97 65 / .68); font: 1.25rem/1 var(--latin); }
+.celebration-petals span:empty { width: 5px; height: 12px; border-radius: 90% 30%; transform: rotate(var(--angle)); background: linear-gradient(140deg, #efc892, #aa724b); opacity: .78; }
+
+@media (max-width: 660px) {
+  .celebration {
+    --art-height: max(clamp(318px, 103vw, 610px), 59svh, calc(100svh - 290px));
+    align-items: end;
+    padding: calc(var(--art-height) + 4px) clamp(21px, 6.15vw, 40px) 30px;
+  }
+  .celebration-art { inset: 0 0 auto; height: var(--art-height); }
+  .celebration-art img { object-position: 50% 22%; }
+  .celebration::before {
+    bottom: auto;
+    height: calc(var(--art-height) + 1px);
+    background: linear-gradient(0deg, var(--celebration-paper), rgb(255 239 230 / .62) 12%, transparent 30%);
+  }
+  .celebration::after { inset: 13px; outline-offset: 4px; }
+  .celebration-copy { max-width: none; }
+  .celebration-name { gap: 8px; font-size: .75rem; }
+  .celebration-name svg { width: 17px; height: 17px; }
+  .celebration-name i { font-size: .88rem; }
+  .celebration-dates { margin-top: 11px; font-size: .72rem; letter-spacing: .13em; }
+  #celebration-title { margin-top: 13px; font-size: clamp(2rem, 10.1vw, 3.3rem); letter-spacing: -.078em; }
+  .celebration-thanks { margin-top: 12px; font-size: .88rem; letter-spacing: .05em; }
+  .celebration-links { margin-top: 14px; column-gap: 15px; }
+  .celebration-links .ticket { padding: 9px 11px; }
+  .celebration-links a { font-size: .8rem; }
+  .celebration-stamp { top: 23px; left: 22px; right: auto; bottom: auto; width: 70px; transform: rotate(-10deg); }
+  .celebration-stamp i { font-size: 1.7rem; }
+  .celebration-stamp small { margin-top: 3px; font-size: .4rem; }
+  .celebration-petals { height: var(--art-height); }
+  .celebration-petals span { font-size: .92rem; }
+  .celebration-petals span:empty { width: 4px; height: 9px; }
+  .celebration-petals .wide-only { display: none; }
+}

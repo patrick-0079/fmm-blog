@@ -14,11 +14,11 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/card.css">
+  <link rel="stylesheet" href="/celebration.css">
   <script defer src="/anniversary.js"></script>
   <script defer src="/card.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">跳到正文</a>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
     <symbol id="blossom" viewBox="0 0 40 40">
       <path id="petal" d="M20 19.8C15.8 17.5 13 13 13.6 8.9c.4-3 2.3-5.3 4.2-6.4L20 5.1l2.2-2.6c2.3 1.4 3.9 3.7 4.2 6.4.5 4.2-2.3 8.7-6.4 10.9Z"/>
@@ -28,85 +28,120 @@
     </symbol>
     <symbol id="bili" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 2.5 3 3.3m7-3.3-3 3.3"/><rect x="2.4" y="6" width="19.2" height="14.8" rx="3.5"/><path d="M7.2 11.5v3.2m9.6-3.2v3.2m-6.6 2q1.8 1.3 3.6 0"/></g></symbol>
   </svg>
-  <header class="masthead">
-    <div class="masthead-inner page-width">
-      <a class="brand" href="#poster" aria-label="芙眠眠手记首页">
-        <svg class="brand-flower" aria-hidden="true"><use href="#blossom"/></svg>
-        <span>芙眠眠手记</span><i lang="en">Nemu Journal</i>
-      </a>
-      <nav aria-label="主导航">
-        <a href="#poster">纪念海报</a><a href="#about">关于芙芙</a><a href="#anniversary">周年之约</a><a href="#wishes" hidden>写花笺</a>
-      </nav>
-      <a class="bili-link" href="https://space.bilibili.com/3546844953054084"><svg aria-hidden="true"><use href="#bili"/></svg><span>B 站主页</span></a>
+  <div id="journal">
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="masthead">
+      <div class="masthead-inner page-width">
+        <a class="brand" href="#poster" aria-label="芙眠眠手记首页">
+          <svg class="brand-flower" aria-hidden="true"><use href="#blossom"/></svg>
+          <span>芙眠眠手记</span><i lang="en">Nemu Journal</i>
+        </a>
+        <nav aria-label="主导航">
+          <a href="#poster">纪念海报</a><a href="#about">关于芙芙</a><a href="#anniversary">周年之约</a><a href="#wishes" hidden>写花笺</a>
+        </nav>
+        <a class="bili-link" href="https://space.bilibili.com/3546844953054084"><svg aria-hidden="true"><use href="#bili"/></svg><span>B 站主页</span></a>
+      </div>
+    </header>
+    <main id="main" class="page-width">
+      <section class="poster" id="poster" aria-labelledby="poster-title">
+        <picture class="poster-art">
+          <source media="(max-width: 660px)" srcset="/images/anniversary-knit-portrait.webp">
+          <img src="/images/anniversary-knit-wide.webp" width="1536" height="1024" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花" fetchpriority="high">
+        </picture>
+        <div class="poster-content">
+          <p class="issue"><svg aria-hidden="true"><use href="#blossom"/></svg>直播纪念特刊<span></span><span lang="en">ANNIVERSARY ISSUE</span></p>
+          <h1 id="poster-title"><span class="first-line">芙眠眠<i lang="en">nemu</i></span><span>直播一周年</span></h1>
+          <p class="dedication">从第一次见面，到这一年的每一句晚安。</p>
+          <a class="ticket" href="https://1-year.芙眠眠nemu.space/"><svg aria-hidden="true"><use href="#blossom"/></svg>前往周年纪念页</a>
+          <p class="dates"><time datetime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time datetime="2026-12-01">2026.12.01</time></p>
+        </div>
+        <div class="postmark" aria-hidden="true"><svg><use href="#blossom"/></svg><i>1st</i><small>ANNIVERSARY</small></div>
+      </section>
+      <section class="profile" id="about" aria-labelledby="about-title">
+        <div class="profile-stationery" aria-hidden="true">
+          <div class="profile-cameo"></div>
+          <i lang="en">Nemu · December 2026</i>
+        </div>
+        <div class="section-copy">
+          <p class="eyebrow" lang="en"><span></span> ABOUT NEMU</p>
+          <h2 id="about-title">认识一下芙芙</h2>
+          <p>芙眠眠 nemu，大家也叫她「芙芙」。粉色的头发，发间的一枚爱心，还有一绿一粉的眼睛，都是认出她的小线索。</p>
+          <p>2025 年 12 月 1 日，芙芙第一次在 B 站开播。这束周年小花送给她，也送给每一位来直播间说过晚安的人。</p>
+          <a class="text-link" href="https://space.bilibili.com/3546844953054084"><svg aria-hidden="true"><use href="#bili"/></svg>去 B 站看看芙芙</a>
+        </div>
+      </section>
+      <section class="anniversary" id="anniversary" aria-labelledby="anniversary-title">
+        <div class="section-copy">
+          <p class="eyebrow" lang="en"><span></span> SAVE THE DATE</p>
+          <h2 id="anniversary-title">十二月的约定</h2>
+          <p><time id="anniversary-date" datetime="2026-12-01T22:00:00+08:00">2026 年 12 月 1 日 22:00</time>（北京时间），芙芙的周年直播开场。<br>把这个冬夜留给芙芙，一起庆祝直播一周年。</p>
+          <a class="text-link" href="https://live.bilibili.com/1923359481">芙眠眠直播间</a>
+        </div>
+        <div class="countdown-note">
+          <p class="note-dateline" lang="en">DECEMBER <span>✳</span> 2026</p>
+          <p id="clock-title">周年直播倒计时</p>
+          <div class="clock" role="timer" aria-labelledby="clock-title" hidden>
+            <span><b data-unit>00</b>天</span><span><b data-unit>00</b>时</span><span><b data-unit>00</b>分</span><span><b data-unit>00</b>秒</span>
+          </div>
+          <noscript><p>12 月 1 日 · 22:00（北京时间）</p></noscript>
+        </div>
+      </section>
+      <section class="wish-card" id="wishes" aria-labelledby="wish-title" data-wish-card hidden>
+        <div class="wish-editor">
+          <p class="eyebrow" lang="en"><span></span> ANNIVERSARY POSTCARD</p>
+          <h2 id="wish-title">写一张周年花笺</h2>
+          <div class="wish-field-label">
+            <label for="wish-message">给芙芙的祝福</label>
+            <span id="wish-count">最多 48 字</span>
+          </div>
+          <textarea id="wish-message" rows="3" aria-describedby="wish-count" placeholder="写下想对芙芙说的话……">一周年快乐！愿以后的每个夜晚，都有喜欢的歌和好梦。</textarea>
+          <fieldset class="wish-palette">
+            <legend>信纸颜色</legend>
+            <label><input type="radio" name="wish-paper" value="rose" checked><span class="wish-swatch"></span>蔷薇粉</label>
+            <label><input type="radio" name="wish-paper" value="cream"><span class="wish-swatch"></span>奶油白</label>
+            <label><input type="radio" name="wish-paper" value="lilac"><span class="wish-swatch"></span>丁香紫</label>
+          </fieldset>
+          <button type="button" class="ticket wish-download">保存花笺 PNG</button>
+          <p class="wish-status" role="status"></p>
+        </div>
+        <figure class="wish-desk">
+          <canvas class="wish-preview" width="1200" height="800" role="img" aria-label="周年花笺预览"></canvas>
+        </figure>
+      </section>
+    </main>
+    <footer class="page-width"><a class="footer-brand" href="#poster"><svg aria-hidden="true"><use href="#blossom"/></svg>芙眠眠手记</a><span lang="en">Nemu Journal · 2026</span></footer>
+  </div>
+  <main class="celebration" id="celebration" aria-labelledby="celebration-title" hidden>
+    <picture class="celebration-art">
+      <source media="(max-width: 660px)" srcset="/images/anniversary-knit-portrait.webp">
+      <img src="/images/anniversary-knit-wide.webp" width="1536" height="1024" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花">
+    </picture>
+    <div class="celebration-petals" aria-hidden="true">
+      <span style="--x: 8%; --y: 15%">✦</span>
+      <span class="wide-only" style="--x: 56%; --y: 17%">✦</span>
+      <span class="wide-only" style="--x: 62%; --y: 36%">✦</span>
+      <span style="--x: 91%; --y: 17%">✦</span>
+      <span style="--x: 96%; --y: 49%">✦</span>
+      <span style="--x: 45%; --y: 83%">✦</span>
+      <span style="--x: 13%; --y: 84%; --angle: -24deg"></span>
+      <span class="wide-only" style="--x: 45%; --y: 13%; --angle: 28deg"></span>
+      <span class="wide-only" style="--x: 58%; --y: 11%; --angle: 39deg"></span>
+      <span class="wide-only" style="--x: 65%; --y: 66%; --angle: -48deg"></span>
+      <span style="--x: 88%; --y: 57%; --angle: 20deg"></span>
+      <span style="--x: 93%; --y: 30%; --angle: -30deg"></span>
+      <span style="--x: 48%; --y: 90%; --angle: 55deg"></span>
     </div>
-  </header>
-  <main id="main" class="page-width">
-    <section class="poster" id="poster" aria-labelledby="poster-title">
-      <picture class="poster-art">
-        <source media="(max-width: 660px)" srcset="/images/anniversary-knit-portrait.webp">
-        <img src="/images/anniversary-knit-wide.webp" width="1536" height="1024" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花" fetchpriority="high">
-      </picture>
-      <div class="poster-content">
-        <p class="issue"><svg aria-hidden="true"><use href="#blossom"/></svg>直播纪念特刊<span></span><span lang="en">ANNIVERSARY ISSUE</span></p>
-        <h1 id="poster-title"><span class="first-line">芙眠眠<i lang="en">nemu</i></span><span>直播一周年</span></h1>
-        <p class="dedication">从第一次见面，到这一年的每一句晚安。</p>
-        <a class="ticket" href="https://1-year.芙眠眠nemu.space/"><svg aria-hidden="true"><use href="#blossom"/></svg>前往周年纪念页</a>
-        <p class="dates"><time datetime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time datetime="2026-12-01">2026.12.01</time></p>
+    <div class="celebration-copy">
+      <p class="celebration-name"><svg aria-hidden="true"><use href="#blossom"/></svg>芙眠眠 <i lang="en">nemu</i></p>
+      <p class="celebration-dates"><time datetime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time datetime="2026-12-01">2026.12.01</time></p>
+      <h1 id="celebration-title" tabindex="-1"><span>芙芙，</span><span>直播一周年<strong>快乐！</strong></span></h1>
+      <p class="celebration-thanks">谢谢这一年的每一句晚安。</p>
+      <div class="celebration-links">
+        <a class="ticket" href="https://live.bilibili.com/1923359481">芙眠眠直播间 <span aria-hidden="true">↗</span></a>
+        <a class="celebration-link" href="https://1-year.芙眠眠nemu.space/">周年纪念页 <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="postmark" aria-hidden="true"><svg><use href="#blossom"/></svg><i>1st</i><small>ANNIVERSARY</small></div>
-    </section>
-    <section class="profile" id="about" aria-labelledby="about-title">
-      <div class="profile-stationery" aria-hidden="true">
-        <div class="profile-cameo"></div>
-        <i lang="en">Nemu · December 2026</i>
-      </div>
-      <div class="section-copy">
-        <p class="eyebrow" lang="en"><span></span> ABOUT NEMU</p>
-        <h2 id="about-title">认识一下芙芙</h2>
-        <p>芙眠眠 nemu，大家也叫她「芙芙」。粉色的头发，发间的一枚爱心，还有一绿一粉的眼睛，都是认出她的小线索。</p>
-        <p>2025 年 12 月 1 日，芙芙第一次在 B 站开播。这束周年小花送给她，也送给每一位来直播间说过晚安的人。</p>
-        <a class="text-link" href="https://space.bilibili.com/3546844953054084"><svg aria-hidden="true"><use href="#bili"/></svg>去 B 站看看芙芙</a>
-      </div>
-    </section>
-    <section class="anniversary" id="anniversary" aria-labelledby="anniversary-title">
-      <div class="section-copy">
-        <p class="eyebrow" lang="en"><span></span> SAVE THE DATE</p>
-        <h2 id="anniversary-title">十二月的约定</h2>
-        <p><time id="anniversary-date" datetime="2026-12-01T22:00:00+08:00">2026 年 12 月 1 日 22:00</time>（北京时间），芙芙的周年直播开场。<br>把这个冬夜留给芙芙，一起庆祝直播一周年。</p>
-        <a class="text-link" href="https://live.bilibili.com/1923359481">芙眠眠直播间</a>
-      </div>
-      <div class="countdown-note">
-        <p class="note-dateline" lang="en">DECEMBER <span>✳</span> 2026</p>
-        <p id="clock-title">周年直播倒计时</p>
-        <div class="clock" role="timer" aria-labelledby="clock-title" hidden>
-          <span><b data-unit>00</b>天</span><span><b data-unit>00</b>时</span><span><b data-unit>00</b>分</span><span><b data-unit>00</b>秒</span>
-        </div>
-        <noscript><p>12 月 1 日 · 22:00（北京时间）</p></noscript>
-      </div>
-    </section>
-    <section class="wish-card" id="wishes" aria-labelledby="wish-title" data-wish-card hidden>
-      <div class="wish-editor">
-        <p class="eyebrow" lang="en"><span></span> ANNIVERSARY POSTCARD</p>
-        <h2 id="wish-title">写一张周年花笺</h2>
-        <div class="wish-field-label">
-          <label for="wish-message">给芙芙的祝福</label>
-          <span id="wish-count">最多 48 字</span>
-        </div>
-        <textarea id="wish-message" rows="3" aria-describedby="wish-count" placeholder="写下想对芙芙说的话……">一周年快乐！愿以后的每个夜晚，都有喜欢的歌和好梦。</textarea>
-        <fieldset class="wish-palette">
-          <legend>信纸颜色</legend>
-          <label><input type="radio" name="wish-paper" value="rose" checked><span class="wish-swatch"></span>蔷薇粉</label>
-          <label><input type="radio" name="wish-paper" value="cream"><span class="wish-swatch"></span>奶油白</label>
-          <label><input type="radio" name="wish-paper" value="lilac"><span class="wish-swatch"></span>丁香紫</label>
-        </fieldset>
-        <button type="button" class="ticket wish-download">保存花笺 PNG</button>
-        <p class="wish-status" role="status"></p>
-      </div>
-      <figure class="wish-desk">
-        <canvas class="wish-preview" width="1200" height="800" role="img" aria-label="周年花笺预览"></canvas>
-      </figure>
-    </section>
+    </div>
+    <div class="celebration-stamp" aria-hidden="true"><i>1st</i><small>ANNIVERSARY</small></div>
   </main>
-  <footer class="page-width"><a class="footer-brand" href="#poster"><svg aria-hidden="true"><use href="#blossom"/></svg>芙眠眠手记</a><span lang="en">Nemu Journal · 2026</span></footer>
 </body>
 </html>
