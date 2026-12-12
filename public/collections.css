@@ -291,14 +291,63 @@ html:has(#reader[open]) { overflow: hidden; }
   .empty-board { flex-direction: column; }
   .empty-board img { width: 145px; }
 }
-.board .wish { min-width: 0; min-height: 155px; }
-.board .wish-meta, .board .wish figcaption { flex-wrap: wrap; gap: 5px 12px; }
-.board .wish-meta, .board .wish-markdown, .board .long-wish, .board .wish figcaption strong { min-width: 0; }
-.board .wish-markdown a:not(.wish-image) { display: inline; font-size: inherit; }
-.board .wish:not(:has(.long-wish[open])) .wish-image img { max-height: 14rem; }
+.board .wish {
+  --ink-color: var(--green);
+  --note-padding: 22px 24px 18px;
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+  transition: transform .18s, box-shadow .18s;
+}
+.board button.wish, .board .wish > summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--note-padding);
+  cursor: pointer;
+  list-style: none;
+}
+.board .wish:not([open]):hover { transform: translateY(-2px); box-shadow: 1px 5px 10px #7c62451c; }
+.board .wish::before { pointer-events: none; }
+.message-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 20px/1.5 var(--serif);
+}
+.message-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.75;
+  max-height: 3.5em;
+  color: #695f51;
+}
+.board .wish .open-note { align-self: flex-start; }
+.board details.wish { display: block; padding: 0; }
+.board .wish:not([open]) > summary { height: 100%; }
+.board .wish > summary::-webkit-details-marker { display: none; }
+.board .wish > summary:focus-visible { outline: 3px solid #8e534e; outline-offset: 4px; }
+.board .wish[open] { grid-column: 1 / -1; }
+.board .wish[open] .message-title { white-space: normal; }
+.board .wish[open] :is(.message-preview, .open-note), .board .wish:not([open]) .close-note { display: none; }
+.board .close-note { margin-top: 8px; color: var(--green); font-size: 13px; }
+.board .message-body { padding: var(--note-padding); padding-top: 0; }
+.message-reader { --ink-color: var(--green); --stock: #f2f2e6; }
+.message-reader .close-reader { flex: none; }
+.message-body { min-width: 0; overflow-wrap: anywhere; }
+.message-body .wish-meta { justify-content: flex-start; flex-wrap: wrap; gap: 6px 12px; }
+.message-body .wish-meta strong { color: #776148; font-size: 15px; }
+.message-body .wish-meta time { margin-left: auto; }
+.message-body .work-link { margin: 18px 0 0; }
+.message-body .work-link a { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--green); }
+.message-body .work-link a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.message-body .wish-markdown a:not(.wish-image) { display: inline; font-size: inherit; }
 .older-wishes > summary { scroll-margin-top: 24px; }
 .older-wishes .mail-grid + .mail-grid { margin-top: 20px; }
-.older-wishes .mail-grid[hidden] + .mail-grid { margin-top: 0; }
 .wish-pager { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 20px; font-size: 13px; color: var(--green); }
 .wish-pager button {
   min-height: 40px;
@@ -313,36 +362,8 @@ html:has(#reader[open]) { overflow: hidden; }
 .board .wish::before { right: 42%; width: 65px; transform: rotate(-4deg); }
 .board .wish:nth-child(3n+2)::before { transform: rotate(4deg); }
 .board .wish:nth-child(3n+3)::before { transform: rotate(-1deg); }
-.board .wish > blockquote { margin: 16px 0 21px; }
 @media (min-width: 621px) {
   .board > .mail-grid { grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); }
-  .board > .mail-grid > .wish:only-child {
-    background: linear-gradient(100deg, #fffdf7 54%, #fbf0df);
-    padding: 24px clamp(24px, 4vw, 48px);
-  }
-  /* 一张便笺里只有一段短笺和一幅配图时，右边保留完整画幅。 */
-  .board > .mail-grid > .wish:only-child:has(> .wish-markdown > p:first-child + p:last-child > .wish-image:only-child) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 32%;
-    align-items: center;
-    gap: 14px 6%;
-  }
-  .board > .mail-grid > .wish:only-child > .wish-markdown:has(> p:first-child + p:last-child > .wish-image:only-child) {
-    display: contents;
-  }
-  .board > .mail-grid > .wish:only-child > .wish-markdown > p:nth-child(2):last-child:has(> .wish-image:only-child) {
-    grid-area: 1 / 2 / 4 / 3;
-    padding-inline: 8px;
-    margin: 0;
-  }
-  .board > .mail-grid > .wish:only-child .wish-image img {
-    border-radius: 1px;
-    border: 6px solid #fff;
-    box-shadow: 1px 2px 9px #63472e2b;
-    transform: rotate(2deg);
-  }
-  .board > .mail-grid > .wish:only-child .wish-meta { justify-content: flex-start; gap: 15px; }
-  .board > .mail-grid > .wish:only-child .wish-meta span { display: inline; }
 }
 .wish-markdown { margin: 16px 0 21px; font: 400 16px/1.8 var(--serif); }
 .wish-markdown > :first-child { margin-top: 0; }
@@ -351,7 +372,7 @@ html:has(#reader[open]) { overflow: hidden; }
 .wish-markdown p, .wish-markdown ul, .wish-markdown ol { margin: .65em 0; }
 .wish-markdown ul, .wish-markdown ol { padding-inline-start: 1.4em; }
 .wish-markdown h3, .wish-markdown h4, .wish-markdown h5, .wish-markdown h6 { margin: .8em 0 .3em; font-size: 1.1em; }
-.wish-markdown blockquote, .long-wish .wish-markdown blockquote {
+.message-body .wish-markdown blockquote {
   margin: .75em 0;
   padding-inline-start: .85em;
   border-inline-start: 2px solid #cbb99e;
@@ -363,7 +384,7 @@ html:has(#reader[open]) { overflow: hidden; }
 .wish-image img { display: block; max-width: 100%; max-height: 25rem; height: auto; border-radius: 6px; object-fit: contain; }
 .wish-attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 10px; }
 .wish-attachments .wish-image { min-width: 0; margin-block: 0; }
-.long-wish .wish-markdown { max-width: 42em; margin: 0 auto 18px; }
+.message-body .wish-markdown:last-child { margin-bottom: 0; }
 .contribute > summary {
   position: absolute;
   top: 0;
@@ -478,12 +499,8 @@ html:has(#reader[open]) { overflow: hidden; }
 }
 @media (min-width: 621px) and (max-width: 940px) {
   .board .mail-grid { gap: 12px; }
-  .board .wish { padding: 17px 13px; }
-  .board .wish > blockquote { font-size: 17px; }
-  .board .wish figcaption { font-size: 12px; gap: 5px; }
-}
-@media (min-width: 621px) and (max-width: 760px) {
-  .board .wish-meta span { display: none; }
+  .board .wish { --note-padding: 18px 16px 16px; }
+  .message-title { font-size: 18px; }
 }
 @media (max-width: 760px) {
   .album-intro { padding: 23px; }
@@ -499,9 +516,9 @@ html:has(#reader[open]) { overflow: hidden; }
   .board { margin-bottom: 25px; }
   .board .heading-line { margin-right: 105px; }
   .board .mail-grid { gap: 12px; }
-  .board .wish { padding: 15px 18px; min-height: 0; }
+  .board .wish { --note-padding: 17px 18px 15px; }
   .board .wish::before { width: 43px; height: 11px; right: 44%; }
-  .board .wish > blockquote { margin: 8px 0 12px; font-size: 18px; }
+  .message-title { font-size: 18px; }
   .contribute > summary { font-size: 13px; gap: 5px; }
   .contribute > div { font-size: 13px; padding: 13px 16px; }
   .album-intro .contribute > summary { top: 10px; right: 19px; }

@@ -18,6 +18,7 @@
 | 变更 | 从哪里改 | 需要运行的命令 |
 | --- | --- | --- |
 | 手记、作者及整理日期 | `content/journal/`，每篇一个 JSON，作者与日期在 `_meta.json` | `node scripts/render-feed.mjs` |
+| 首页粉丝、获赞、投稿与曲线 | `content/account.json`，按北京时间每日一条。每日执行更新芙芙动态时，无新稿也要处理 | `node skills/update-fufu-feed/scripts/update-account.mjs --write` 后运行 `npm run build` |
 | 活动纪事 | `content/events/`，每场一个 JSON | `npm run build` |
 | 日常留言、信册、投稿 | `content/guestbook/`、`content/letters/<slug>/`、`content/inbox/` | `node scripts/render-letters.mjs` |
 | 组件、导航、元信息、路由、构建 | `src/`、`scripts/`、`wrangler.jsonc` | `npm run build` |

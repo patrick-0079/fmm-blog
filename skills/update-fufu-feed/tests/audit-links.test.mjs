@@ -28,6 +28,21 @@ async function check(items, respond, includeAuthor = false) {
   return { rows, urls: calls.map(r => r.url), states: rows.map(r => r.state) };
 }
 
+test("读取失败时先交付该条结果，再继续下一条，保留最终清单", async () => {
+  const steps = [], reported = [];
+  const rows = await auditLinks({ author, items: [post] }, async url => {
+    steps.push(String(url));
+    if (String(url) === author.url) throw new DOMException("timeout", "TimeoutError");
+    return article();
+  }, { onResult(row) {
+    reported.push(row);
+    steps.push(row.state);
+  } });
+  assert.deepEqual(steps, [author.url, "待复核", post.url, "通过"]);
+  assert.equal(reported[0].reason, "请求超时");
+  assert.deepEqual(reported, rows);
+});
+
 test("匿名读取空间、分行动态和带站点后缀的视频标题", async () => {
   const { states } = await check([post, video], url => {
     if (url === author.url) return html("", author.name + "的个人空间");

@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { readAlbums } from "./content-store.mjs";
 import { chromium } from "playwright-core";
 import { serve } from "./serve.mjs";
+import { readAccount } from "./account-store.mjs";
 
+const { account } = await readAccount();
+const saved = account.samples.at(-1);
 const letters = (await readAlbums())
   .find(album => album.slug === "birthday-2026").letters;
 const server = await serve(0);
@@ -19,6 +22,9 @@ async function exercise(width) {
   });
   // 离线测试中模拟远端图片不可用。只访问当前测试端口。
   await page.route(/^https:/, r => r.abort());
+  const live = { ...saved, at: saved.at.slice(0, 10) + "T23:59:59+08:00", followers: saved.followers + 1, likes: saved.likes + 2, posts: saved.posts + 3 };
+  const current = width === 390 || live.at === saved.at ? null : live;
+  await page.route("**/api/account", route => route.fulfill({ json: { current } }));
   const find = selector => page.locator(selector);
   const click = selector => find(selector).first().click();
   const ready = () => page.waitForFunction(() => !!history.state?.key);
@@ -30,8 +36,63 @@ async function exercise(width) {
     assert.equal(await page.evaluate(() => window.originalPet === document.querySelector("fufu-pet")), true, route);
     assert.ok(await fits(), route);
   };
+  const update = page.waitForResponse(origin + "/api/account");
   await page.goto(origin);
   await ready();
+  await update;
+  const shown = current || saved;
+  await find(".fan-stat:enabled").waitFor();
+  await page.getByText(shown.followers.toLocaleString("zh-CN"), { exact: true }).waitFor();
+  assert.deepEqual(await find(".stat-line strong").allTextContents(),
+    [shown.followers, shown.likes, shown.posts].map(value => value.toLocaleString("zh-CN")));
+  await click(".fan-stat");
+  const dialog = find("dialog.growth[open]");
+  const graph = dialog.getByRole("slider");
+  await graph.waitFor();
+  assert.equal(await graph.getAttribute("aria-valuemax"), String(account.samples.length - 1));
+  assert.ok(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth && d.offsetHeight <= innerHeight));
+  await graph.focus();
+  await page.keyboard.press("Home");
+  assert.equal(await graph.getAttribute("aria-valuenow"), "0");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await graph.getAttribute("aria-valuenow"), "1");
+  await graph.click({ position: { x: 8, y: 60 } });
+  assert.equal(await graph.getAttribute("aria-valuenow"), "0");
+  for (const range of ["近 7 天", "近 30 天", "近一年", "全部"]) {
+    const button = dialog.getByRole("button", { name: range, exact: true });
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    assert.equal(await graph.getAttribute("aria-valuenow"), await graph.getAttribute("aria-valuemax"));
+  }
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await find(".fan-stat").evaluate(b => b === document.activeElement));
+  await click(".fan-stat");
+  await click(".growth .close-preview");
+  assert.ok(await fits());
+  console.log(width + "px 首页三项数据、曲线读数、时间范围及键盘操作通过");
+  const restore = find("[data-pet-restore]");
+  const pet = find("fufu-pet .pet-handle");
+  await restore.waitFor();
+  assert.ok(await pet.isHidden());
+  assert.equal(await find("fufu-pet img[src]").count(), 0);
+  await restore.click();
+  await pet.waitFor();
+  await page.reload();
+  await ready();
+  await pet.waitFor();
+  if (width === 1440) {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await restore.waitFor();
+    assert.ok(await pet.isHidden());
+    await page.setViewportSize({ width, height: 800 });
+    await pet.waitFor();
+  }
+  await pet.click();
+  await click("fufu-pet .pet-hide");
+  await restore.waitFor();
+  assert.ok(await pet.isHidden());
+  console.log(width + "px 桌宠默认隐藏、唤回、刷新记忆和再次隐藏通过");
   await page.evaluate(() => { window.originalPet = document.querySelector("fufu-pet"); });
   await click(".primary-link");
   await checkRoute("/journal/");
@@ -93,6 +154,26 @@ async function exercise(width) {
   assert.ok(await find("#stars").isVisible());
   await click(".back-to-shelf");
   await checkRoute("/letters/#albums");
+  // 路由在下一帧才把焦点交给信册锚点，等定位完成再测试留言的键盘操作。
+  await page.waitForFunction(() => document.activeElement?.id === "albums");
+  const notes = find(".board > .mail-grid button.wish");
+  assert.ok(await notes.count() || await find(".board .empty-board").isVisible());
+  for (const [index, note] of (await notes.all()).entries()) {
+    const title = await note.locator(".message-title").textContent();
+    assert.ok(title && await note.locator(".message-preview").textContent());
+    assert.equal(await note.locator("a, img, .message-body").count(), 0);
+    await note.focus();
+    await page.keyboard.press("Enter");
+    const reader = find(".message-reader[open]");
+    await reader.waitFor();
+    assert.equal(await reader.locator("h2").textContent(), title);
+    assert.ok(await reader.locator(".wish-meta strong").textContent());
+    assert.ok(await reader.evaluate(d => d.scrollWidth <= d.clientWidth && d.offsetHeight <= innerHeight));
+    if (index % 2) await reader.locator(".close-reader").click();
+    else await page.keyboard.press("Escape");
+    await reader.waitFor({ state: "detached" });
+    assert.ok(await note.evaluate(button => button === document.activeElement));
+  }
   await click(".album-card[href='/letters/birthday-2026/']");
   await checkRoute("/letters/birthday-2026/");
   await click("a[href='#messages']");
@@ -110,6 +191,16 @@ try {
   for (const width of [390, 756, 1440]) await exercise(width);
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.route(/^https:/, r => r.abort());
+  await plain.goto(origin);
+  assert.equal(await plain.locator(".fan-stat strong").textContent(), saved.followers.toLocaleString("zh-CN"));
+  assert.ok(await plain.locator(".fan-stat").isDisabled());
+  await plain.goto(origin + "/letters/");
+  const note = plain.locator(".board details.wish").first();
+  if (await note.count()) {
+    assert.ok(await note.locator(".message-body").isHidden());
+    await note.locator("summary").click();
+    assert.ok(await note.locator(".message-body").isVisible());
+  }
   await plain.goto(origin + "/letters/birthday-2026/");
   await plain.locator("#mail summary").first().click();
   assert.equal(await plain.locator(".letter[open] .letter-part:visible").count(), 3);

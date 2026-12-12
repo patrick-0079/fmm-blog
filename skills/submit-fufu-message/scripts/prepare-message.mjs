@@ -2,35 +2,12 @@
 // 只检查格式、读取已有文件名并返回 JSON。这里不会写文件、打开链接或送审。
 import { readdir } from "node:fs/promises";
 import { buffer } from "node:stream/consumers";
-import { isPublicWorkUrl } from "../../../scripts/work-url.mjs";
+import { MessageError as DraftError, today, validateGuestbook } from "../../../scripts/guestbook-format.mjs";
 import { isGuestbookImageName } from "../../../scripts/guestbook-media.mjs";
 
 const folder = "content/guestbook/";
 const filename = "main.json";
 const github = "https://github.com/patrick-0079/fmm-blog/new/main";
-
-// 只有我们自己写的固定提示可以回传。JSON 和 URL 解析器的原始报错可能含有私密内容。
-class DraftError extends Error {}
-
-function checkDate(date, warnings) {
-  // 默认日期和未来日期校验共用一次取值，和收稿器一样按北京时间换日。
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format();
-  if (date === undefined) {
-    date = today;
-    warnings.push("日期已按北京时间填写为今天，请告诉投稿人。");
-  }
-  // Date.parse 会把部分不存在的日期顺延到下个月，例如平年的 2 月 29 日。
-  // 和 scripts/render-letters.mjs 一样，用 UTC 日期往返核对，再排除公历没有的 0000 年。
-  if (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
-      new Date(date).toISOString().slice(0, 10) !== date) {
-    throw new DraftError("请用 YYYY-MM-DD 填写真实存在的公历日期。");
-  }
-  // 两边都是补齐月日的 YYYY-MM-DD，按字符串比较就能判断先后。
-  if (date > today) throw new DraftError("投稿日期不能晚于北京时间今天。");
-  return date;
-}
 
 async function chooseFolderName(nickname, date, warnings) {
   // 只处理目录名，原署名保持不变。按 Unicode 码点截短，保证汉字或表情不会截成半个字符。
@@ -59,11 +36,11 @@ async function chooseFolderName(nickname, date, warnings) {
 async function prepare(input) {
   if (!input || typeof input !== "object" || Array.isArray(input) ||
       Object.entries(input).some(([key, value]) => key !== "images" &&
-        (!["nickname", "date", "text", "work"].includes(key) || typeof value !== "string" || !value.isWellFormed()))) {
-    throw new DraftError("请提供一份草稿，昵称、日期、文字和作品网址使用字符串。");
+        (!["title", "nickname", "date", "text", "work"].includes(key) || typeof value !== "string" || !value.isWellFormed()))) {
+    throw new DraftError("请提供一份草稿，标题、昵称、日期、文字和作品网址使用字符串。");
   }
   const warnings = ["即使投稿未合并，账号、稿件和提交记录也会公开，请人工核对隐私、署名和公开授权。"];
-  const { nickname = "", text = "", work = "", images = [] } = input;
+  const { title, nickname, date = today, text = "", work = "", images = [] } = input;
   // 图片列表供助手指导网页上传，实际附件与 main.json 一起提交。列表本身不写入入口文件。
   if (!Array.isArray(images) || !images.every(isGuestbookImageName)) {
     throw new DraftError("images 请填写 PNG、JPEG、WebP 或 GIF 的文件名列表。");
@@ -71,11 +48,7 @@ async function prepare(input) {
   if (new Set(images.map(name => name.normalize("NFC").toLowerCase())).size !== images.length) {
     throw new DraftError("同一份留言的图片文件名需要各不相同。");
   }
-  if (!nickname.trim() || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(nickname)) {
-    throw new DraftError("请填写非空的单行公开昵称。");
-  }
-  const author = nickname.trim();
-  const date = checkDate(input.date, warnings);
+  if (!input.date) warnings.push("日期已按北京时间填写为今天，请告诉投稿人。");
 
   // 投稿人可以在草稿末行附作品地址，助手会把它放进 JSON 的 work 字段。
   // 独占末行的 HTTP 也会被识别成作品，必须按作品网址校验。
@@ -91,19 +64,18 @@ async function prepare(input) {
   // 去掉正文外缘空白，保留段落之间的空行、行内缩进、标点和普通行内网址。
   const body = lines.join("\n").trim();
   if (workLine.test(body.split("\n").at(-1).trim())) throw new DraftError("请确认要展示哪一个作品链接。");
-  if (!body && !link && !images.length) throw new DraftError("请写一段留言，或附上图片或作品网址。");
-  if (link) {
-    // 检查作品地址，原稿仍保留中文路径、查询参数和片段的写法。
-    if (!isPublicWorkUrl(link)) {
-      throw new DraftError("请提供完整的公开 https:// 作品网址，不能含空白、用户名或密码。");
-    }
-    warnings.push("未访问作品，请人工确认无需登录即可查看，网址中没有私密参数。");
-  }
+  // 用待上传文件名核对正文中的本地引用，不读取图片或访问网址。
+  const attachments = images.map(name => ({ name, href: "/" + encodeURIComponent(name) }));
+  const checked = validateGuestbook({
+    title, author: nickname, date, text: body, work: link || undefined,
+  }, { images: attachments });
+  if (link) warnings.push("未访问作品，请人工确认无需登录即可查看，网址中没有私密参数。");
 
+  const { author } = checked;
   const name = await chooseFolderName(author, date, warnings);
   const directory = folder + name;
   const path = directory + "/" + filename;
-  const entry = { author, date };
+  const entry = { title: checked.title, author, date };
   if (body) entry.text = body;
   if (link) entry.work = link;
   // 委托 JSON.stringify 处理引号、反斜杠和换行，投稿人可以原样复制整份文件。

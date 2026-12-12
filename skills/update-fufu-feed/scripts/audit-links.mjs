@@ -115,7 +115,7 @@ function inspect({ status, url, body, mime }, { kind, id, expected }) {
 
 // 检查所有引用。相同网址只请求一次，逐个核对引用它的作品 ID，保留每个受影响的位置。
 // request 可替换成测试用的响应函数，正常调用使用 Node 自带的 fetch。
-export async function auditLinks(feed, request = fetch, { includeAuthor = true } = {}) {
+export async function auditLinks(feed, request = fetch, { includeAuthor = true, onResult } = {}) {
   const targets = [];
   if (includeAuthor) targets.push({ kind: "空间", id: feed.author.uid, expected: feed.author.name, url: feed.author.url });
   for (const item of feed.items) {
@@ -146,23 +146,30 @@ export async function auditLinks(feed, request = fetch, { includeAuthor = true }
       const [state, reason] = result ? inspect(result, ref) : ["待复核", problem];
       let address;
       try { address = publicUrl(ref.url, image).href; } catch { address = "地址格式异常"; }
-      rows.push({ id: ref.id, kind: ref.kind, address, state, reason });
+      const row = { id: ref.id, kind: ref.kind, address, state, reason };
+      rows.push(row);
+      onResult?.(row);
     }
   }
   return rows;
 }
 
-export function reportLinks(rows) {
+// 逐条输出，避免首条请求失败后要等整批结束才能看到。末行保留整批统计和退出码。
+export async function auditAndReport(feed, { includeAuthor = true } = {}) {
   const counts = { 通过: 0, 疑似失效: 0, 待复核: 0 };
-  for (const row of rows) {
-    counts[row.state]++;
-    console.log(`${row.state}  ${row.kind} ${row.id}  ${row.reason}  ${row.address}`);
-  }
+  const rows = await auditLinks(feed, fetch, {
+    includeAuthor,
+    onResult(row) {
+      counts[row.state]++;
+      console.log(`${row.state}  ${row.kind} ${row.id}  ${row.reason}  ${row.address}`);
+    },
+  });
   console.log(`共查 ${rows.length} 处引用，通过 ${counts.通过}，疑似失效 ${counts.疑似失效}，待复核 ${counts.待复核}。`);
   if (counts.疑似失效 || counts.待复核) process.exitCode = 2;
+  return rows;
 }
 
 if (import.meta.main) {
   const { feed } = await readJournal();
-  reportLinks(await auditLinks(feed));
+  await auditAndReport(feed);
 }

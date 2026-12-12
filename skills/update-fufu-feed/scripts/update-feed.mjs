@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { journalOrder, journalMeta, journalPath, readJournal } from "../../../scripts/content-store.mjs";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { checkVideo, readPoll, renderFeed, timestampOf } from "../../../scripts/render-feed.mjs";
-import { auditLinks, publicUrl, reportLinks } from "./audit-links.mjs";
+import { auditAndReport, publicUrl } from "./audit-links.mjs";
 import { verifyPage } from "./verify-page.mjs";
 
 const dataPath = "public/data/feed.json";
@@ -168,8 +168,7 @@ async function main() {
   const before = await snapshot();
   const { feed } = before;
   // 先查旧稿，即使没有候选、候选格式有误或手记页不同步，也能拿到本次全量检查结果。
-  const oldLinks = await auditLinks(feed);
-  reportLinks(oldLinks);
+  await auditAndReport(feed);
   if (!isDeepStrictEqual(feed, JSON.parse(before.json))) throw new Error("手记目录与 feed.json 不一致，请核对并重新构建");
   verifyPage(feed, before.html);
   for (const type of ["dynamic", "video"]) {
@@ -180,14 +179,13 @@ async function main() {
   const { next, added, skipped } = mergeCandidates(feed, batch);
   if (skipped.length) console.log("跳过重复稿件", skipped.join("、"));
   if (!added.length) {
-    console.log("手记页与数据一致，没有新增，未改动文件。");
+    console.log("手记页与数据一致，本批新增 0 篇，未改动文件。新稿覆盖范围须另行核实。");
     return;
   }
 
   // 对新增条目再检查一次，不重复请求作者空间。新链接明确报错时停止写入。
   // 访问限制、验证码等只要求人工复核，不能据此删改历史手记。
-  const newLinks = await auditLinks({ ...feed, items: added }, fetch, { includeAuthor: false });
-  reportLinks(newLinks);
+  const newLinks = await auditAndReport({ ...feed, items: added }, { includeAuthor: false });
   console.log("拟新增", added.map(item => item.id).join("、"));
   if (newLinks.some(row => row.state === "疑似失效")) throw new Error("请复核新增链接后再写入");
   const json = JSON.stringify(next, null, 2) + "\n";

@@ -5,12 +5,20 @@
 | 想添加什么 | 放在哪里 | 示例 |
 | --- | --- | --- |
 | 一场活动 | `events/日期.json` | [生日回](events/2026-10-24.json) |
+| 首页账号统计 | `account.json` | [每日采样和历史粉丝数](account.json) |
 | 一篇手记 | `journal/日期-原文ID.json` | [纪念视频](journal/2026-12-02-BV1dp1CzLELU.json) |
 | 一本信册 | `letters/信册名/main.json` | [生日信册封面](letters/birthday-2026/main.json) |
 | 一封来信 | `letters/信册名/mail/序号-信件名.json` | [一封生日来信](letters/birthday-2026/mail/02-birthday-letter-02.json) |
 | 一段星语 | `letters/信册名/stars/序号-星语名.json` | [一周年星语](letters/first-anniversary/stars/) |
 | 一条活动祝福 | `letters/信册名/messages/序号.json` | [生日祝福](letters/birthday-2026/messages/01.json) |
-| 日常留言和活动投稿 | `guestbook/` 和 `inbox/` 继续使用原格式 | [投稿说明](inbox/README.md) |
+| 日常留言 | `guestbook/昵称-日期/main.json`，必填标题、公开昵称和日期 | [留言示例](inbox/README.md#日常留言) |
+| 活动投稿 | `inbox/信册名/昵称.txt` | [活动祝福](inbox/README.md#活动祝福) |
+
+## 首页账号统计
+
+[account.json](account.json) 中的 `uid` 使用数字字符串。`samples` 按北京时间从早到晚排列，一天最多一条。`at` 包含时区 `+08:00`，`followers`、`likes`、`posts` 分别是粉丝、获赞和投稿总数。每日运行[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)保存公开计数，文件中不放原始接口响应或账号凭据。
+
+2026 年 6 月 22 日至 12 月 7 日的 26 条记录来自 [06 数据观测站](https://zeroroku.com/bilibili/author/3546844953054084)，标为 `zeroroku`，只有粉丝数。其后用 [B 站名片](https://api.bilibili.com/x/web-interface/card?mid=3546844953054084)采样，标为 `bilibili`。缺少记录的日期留空。构建时生成首页和 `public/data/account.json`，随仓库保存源文件和首页。
 
 ## 活动
 

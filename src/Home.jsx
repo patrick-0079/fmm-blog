@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { Icon } from "./shared.jsx";
 import { mountHome } from "./motion.js";
+import { AccountStats } from "./AccountStats.jsx";
 
-export function Home() {
+export function Home({ data, ready }) {
   useEffect(mountHome, []);
   return <main id="main">
     <section className="intro" aria-labelledby="nemu-title">
@@ -21,6 +22,7 @@ export function Home() {
           </svg>
         </h1>
         <p className="invitation">要一起来收集温暖日常的碎片吗？</p>
+        <AccountStats samples={data.samples} ready={ready}/>
         <div className="welcome-actions">
           <a className="primary-link" href="/journal/">翻开手记 <Icon name="arrow"/></a>
           <a className="live" href="https://live.bilibili.com/1923359481" target="_blank" rel="noopener noreferrer"><Icon name="broadcast"/>去直播间</a>

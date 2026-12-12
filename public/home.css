@@ -118,6 +118,101 @@ body { background: #fcf9f2; }
   color: #344743;
   letter-spacing: .085em;
 }
+.account-stats { margin-top: clamp(15px, 2.6vh, 30px); font-variant-numeric: tabular-nums; }
+.stat-line, .stat-line > *, .fan-stat span { display: flex; justify-content: center; align-items: center; }
+.stat-line > * {
+  gap: 8px;
+  position: relative;
+  min-height: 44px;
+  padding: 0 clamp(16px, 1.8vw, 32px);
+  font-size: 13px;
+}
+.stat-line > div::before {
+  content: "";
+  position: absolute;
+  inset: 28% auto 28% 0;
+  border-left: 1px solid #ccbfaa;
+}
+.stat-line strong { font: 600 clamp(20px, 1.6vw, 26px)/1.15 var(--latin); }
+.fan-stat { background: none; border: 0; border-radius: 8px; }
+.fan-stat:disabled { cursor: default; }
+.fan-stat .icon { margin-left: 4px; color: var(--rose); stroke-width: 2; }
+.fan-stat:enabled:is(:hover,:focus-visible) { color: var(--rose); background: #f5dfd680; }
+.stat-time { color: var(--muted); margin-top: 2px; font-size: 11px; letter-spacing: .04em; }
+html:has(.growth[open]) { overflow: hidden; }
+.growth {
+  width: min(640px, 100% - 28px);
+  max-width: none;
+  max-height: 90dvh;
+  padding: clamp(18px, 4vw, 32px);
+  text-align: left;
+  color: var(--teal);
+  background: linear-gradient(135deg, #fff4eb, transparent 40%), #fffdf7;
+  border: 1px solid #dfd8c5;
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #2921143d;
+  overscroll-behavior: contain;
+}
+.growth::backdrop { background: #292f2999; }
+.growth-heading, .growth-period, .growth-reading, .growth-source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.growth-heading > .icon { color: #b45f58; width: 32px; height: 32px; transform: rotate(-15deg); }
+.growth-heading h2 { font: 700 clamp(20px, 3.5vw, 25px)/1.35 var(--serif); letter-spacing: .055em; }
+.growth-heading p { margin-top: 3px; color: var(--muted); font: 14px/1.5 var(--latin); }
+.growth-period {
+  margin: 22px 0;
+  padding: 4px;
+  background: #f2f0e6;
+  border-radius: 24px;
+  gap: 4px;
+}
+.growth-period button {
+  flex: 1;
+  height: 36px;
+  background: none;
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  font-size: 13px;
+}
+.growth-period button:hover { background: #e0e5d6; }
+.growth-period button[aria-pressed=true] { background: var(--teal); color: #fffdf7; }
+.growth-reading { flex-wrap: wrap; gap: 4px 12px; font-size: 13px; align-items: baseline; }
+.growth-reading strong { font: 600 28px/1.2 var(--latin); }
+.growth-reading time, .growth-note, .growth-source { font-size: 12px; color: var(--muted); }
+.growth-delta { margin-left: auto; color: var(--rose); }
+.growth-plot { display: block; height: 257px; margin-block: 18px 6px; color: #38776a; touch-action: pan-y; cursor: crosshair; }
+.growth-plot:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; }
+.growth-plot text { fill: var(--muted); font: 12px system-ui, sans-serif; }
+.growth-note { line-height: 1.65; }
+.growth-source { margin-top: 18px; border-top: 1px dashed #d8d4bd; padding-top: 14px; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.growth-source a { color: var(--teal); text-underline-offset: 3px; text-decoration: underline; }
+@media (max-width: 520px) {
+  .stat-line > * { flex: 1; flex-direction: column; padding: 0 4px; gap: 3px; font-size: 12px; }
+  .stat-line > div::before { inset-block: 16%; }
+  .stat-time { margin-top: 10px; }
+  .growth-reading time { order: 1; flex-basis: 100%; }
+  .growth-period { margin-block: 16px; }
+  .growth-plot { height: 222px; }
+}
+@media (max-height: 640px) {
+  .growth { padding-block: 14px; max-height: 95dvh; }
+  .growth-period { margin-block: 10px; }
+  .growth-plot { height: clamp(150px, 33dvh, 215px); margin-block: 8px 0; }
+  .growth-source { margin-top: 10px; padding-top: 10px; }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .growth { padding: 10px 18px; }
+  .growth-heading p { display: none; }
+  .growth-heading h2 { font-size: 18px; }
+  .growth-period { position: absolute; top: 10px; right: 72px; width: 290px; margin: 0; }
+  .growth-plot { height: clamp(140px, 95dvh - 176px, 215px); }
+  .growth-reading { margin-top: 6px; }
+  .growth-reading strong { font-size: 22px; }
+}
 .welcome-actions, .primary-link, .live, .chapter-link, .scroll-cue {
   display: flex;
   align-items: center;

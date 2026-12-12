@@ -8,22 +8,24 @@
 
 1. 登录 GitHub，打开[日常留言投稿入口](https://github.com/patrick-0079/fmm-blog/new/main?filename=content/guestbook/你的昵称-日期/main.json)。如果提示先创建自己的副本（Fork），按网页提示继续。
 2. 每条留言用自己的文件夹，文件夹里要有 `main.json`。在上面的小框填写 `content/guestbook/小树-20261212/main.json`。把「你的昵称-日期」换成自己的昵称和日期。若页面不方便改文件夹名，从[空白新建页](https://github.com/patrick-0079/fmm-blog/new/main)填写完整路径。重名时给文件夹加序号，例如 `小树-20261212-2`。
-3. 复制下面整段到大框里，把引号内的昵称、日期和留言换成自己的。日期用 `年-月-日`，月份和日各写两位，填北京时间今天或更早。正文要分段，可以用 `\n\n` 隔开。
+3. 复制下面整段到大框里，换上自己的标题、昵称、日期和留言。标题 `title` 必填，写一行，最多 40 字。日期用 `年-月-日`，月份和日各写两位，填北京时间今天或更早。正文要分段，可以用 `\n\n` 隔开。
 
    ```json
    {
+     "title": "今晚的问候",
      "author": "小树",
      "date": "2026-12-12",
      "text": "芙芙晚安！\n\n明天见。"
    }
    ```
 
-   日常问候填昵称、日期和正文即可。引号用英文双引号，正文里遇到英文双引号写成 `\"`。`url` 可用来附上自己发布的原动态。若同时填 `url` 和 `work`，署名旁只显示原动态链接。
+   留言板会自动从正文生成摘要，保留完整正文即可。点击「查看详情」可读全文、看图和打开作品。引号用英文双引号，正文里遇到英文双引号写成 `\"`。`url` 可用来附上自己发布的原动态的公开 HTTPS 链接。若同时填 `url` 和 `work`，详情只显示原动态链接。
 
    想分享作品时也可以复制下面这份。换成别人无需登录就能打开的作品网址。只分享作品时，把最后一行的留言文字换成空引号 `""`。
 
    ```json
    {
+     "title": "我画的芙芙",
      "author": "小树",
      "date": "2026-12-12",
      "work": "https://example.org/my-drawing",
@@ -34,16 +36,17 @@
 4. 点「保存修改」（Commit changes…）。有图片或单独的正文文件时，先按下面的步骤补齐。[新建文件说明](https://docs.github.com/zh/repositories/working-with-files/managing-files/creating-new-files)
 5. 确认改动只包含自己的留言文件夹。点「创建投稿」（Create pull request），送到 `patrick-0079/fmm-blog` 的 `main`。标题可写「日常留言板投稿 · 小树」。确认状态为 Open 且有编号，保留投稿页网址。[从个人副本提交 PR](https://docs.github.com/zh/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork)
 
-如果你使用的助手已启用[给芙芙留言](../../skills/submit-fufu-message/SKILL.md)技能，告诉它公开昵称、留言和要附的图片或作品。它会准备可复制的稿件，陪你确认文件和送审步骤。整理稿件不会自动发布。
+如果你使用的助手已启用[给芙芙留言](../../skills/submit-fufu-message/SKILL.md)技能，告诉它标题、公开昵称、留言和要附的图片或作品。也可以让它帮你拟标题。它会准备可复制的稿件，陪你确认文件和送审步骤。整理稿件不会自动发布。
 
 ### 给留言配图或加链接
 
 保存 `main.json` 后，在自己副本中打开刚才保存的那份修改，找到 `main.json` 所在的文件夹。点「添加文件」（Add file），再点「上传文件」（Upload files），选中要分享的图片，确认保存到同一份修改。图片支持 PNG、JPG、WebP 和 GIF，每张最多 25 MiB。上传的图片会显示在留言里。按钮位置可参考 [GitHub 网页上传说明](https://docs.github.com/zh/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)。
 
-只发图片或单独写长信时，`main.json` 可只填下面两项。记得在同一文件夹上传图片或添加非空的 `message.md`，否则留言没有内容。
+只发图片或单独写长信时，`main.json` 可只填下面三项。记得在同一文件夹上传图片或添加非空的 `message.md`，否则留言没有内容。
 
 ```json
 {
+  "title": "送给芙芙的粉色围巾",
   "author": "小树",
   "date": "2026-12-12"
 }

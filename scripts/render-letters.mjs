@@ -5,17 +5,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderPage } from "./prerender.mjs";
 import { readAlbums } from "./content-store.mjs";
 import { isPublicWorkUrl } from "./work-url.mjs";
+import { checkDate, isSingleLine, validateGuestbook } from "./guestbook-format.mjs";
 import { publishGuestbookImages, readGuestbookImages } from "./guestbook-media.mjs";
-import { renderGuestbookContent } from "./guestbook-markdown.mjs";
 
 const albums = await readAlbums();
 const guestbookFolder = "content/guestbook/";
 const directory = pathToFileURL(join(process.cwd(), "public", "letters") + sep);
 const indexFile = new URL("index.html", directory);
 const game = "https://1-year.芙眠眠nemu.space/";
-const today = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
-}).format();
 
 function link(url) {
   if (typeof url !== "string" || !/^(?:\/(?![\\/])|https:\/\/)/.test(url) || /[\s\\]/.test(url)) {
@@ -25,14 +22,6 @@ function link(url) {
   if (parsed.username || parsed.password) throw new Error("链接不能包含账号或密码");
 }
 
-function checkDate(date, source) {
-  if (typeof date !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
-      new Date(date).toISOString().slice(0, 10) !== date) {
-    throw new Error(`请检查日期（YYYY-MM-DD） ${source}`);
-  }
-  if (date > today) throw new Error(`日期晚于北京时间今天，请核实 ${source}`);
-}
-
 const decoder = new TextDecoder("utf-8", { fatal: true });
 function decodeSubmission(bytes, source) {
   try {
@@ -40,11 +29,6 @@ function decodeSubmission(bytes, source) {
   } catch {
     throw new Error("投稿必须为有效的 UTF-8 文本 " + source);
   }
-}
-
-function isSingleLine(value) {
-  return typeof value === "string" && !!value.trim() && value.isWellFormed() &&
-    !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value);
 }
 
 async function readGuestbook() {
@@ -84,44 +68,14 @@ async function readGuestbook() {
     } catch {
       throw new Error("日常留言不是有效的 JSON " + source);
     }
-    if (!item || typeof item !== "object" || Array.isArray(item)) {
-      throw new Error("每个 JSON 文件只能包含一条日常留言 " + source);
-    }
-    const unknown = Object.keys(item).find(key => !["author", "date", "text", "work", "occasion", "url"].includes(key));
-    if (unknown !== undefined) throw new Error("日常留言含未识别的字段 " + source + " " + JSON.stringify(unknown));
-    const { author, date, text = "", work, url, occasion = "芙妮宝投稿" } = item;
-    if (!isSingleLine(author)) throw new Error("请填写单行公开署名 author " + source);
-    checkDate(date, source);
-    if (!isSingleLine(occasion)) throw new Error("请填写单行来源标签 occasion " + source);
-    if (typeof text !== "string" || !text.isWellFormed()) throw new Error("正文 text 必须为有效文字 " + source);
-    if (work !== undefined && !isPublicWorkUrl(work)) throw new Error("请使用公开的 HTTPS 作品链接 work " + source);
-
-    // 投稿人可附上自己发布的原作链接。日常留言板只收主动投稿。
-    const hasSourceUrl = url != null && (typeof url !== "string" || url.trim() !== "");
-    if (hasSourceUrl) {
-      try {
-        link(url);
-      } catch {
-        throw new Error("请核对原动态链接 url " + source);
-      }
-    }
-    if (markdown && text.trim()) throw new Error("正文请填写在 text 或 message.md 中的一处 " + base);
     const body = markdown
       ? decodeSubmission(await readFile(join(path, markdown.name)), base + "/message.md")
-      : text;
+      : undefined;
     const attachments = files.filter(file => file !== entry && file !== markdown).sort(byName);
     const localImages = await readGuestbookImages(path, submission.name, attachments);
-    if (!body.trim() && !localImages.length && !work && !hasSourceUrl) {
-      throw new Error("请提供正文、图片或作品链接 " + source);
-    }
-    const normalized = body.trim() ? body.replace(/\r\n?/g, "\n") : "";
-    const rendered = renderGuestbookContent(normalized, localImages, markdown ? base + "/message.md" : source);
-    messages.push({
-      author: author.trim(), date, occasion: occasion.trim(),
-      url: hasSourceUrl ? url : undefined,
-      work: work && new URL(work).href,
-      ...rendered,
-    });
+    const message = validateGuestbook(item, { markdown: body, images: localImages, directory: base });
+    if (message.work) message.work = new URL(message.work).href;
+    messages.push(message);
     images.push(...localImages);
   }
   return { messages, images };

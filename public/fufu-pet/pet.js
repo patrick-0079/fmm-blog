@@ -272,8 +272,8 @@ export class FufuPet extends HTMLElement {
       }
       size.value = Number.isFinite(placement?.size) ? String(placement.size) : "100";
       range.value = Number.isFinite(settings?.opacity) ? String(settings.opacity) : "100";
-      // Older saves wrote hidden:false even for a drag. Only a mobile opt-in opens the pet.
-      setVisible(compact.matches ? saved?.hidden === false : settings?.hidden !== true);
+      // 两种布局都默认隐藏。旧版共用的拖动记录只沿用位置、大小和透明度。
+      setVisible(saved?.hidden === false);
       opacity();
       resizePet();
     };

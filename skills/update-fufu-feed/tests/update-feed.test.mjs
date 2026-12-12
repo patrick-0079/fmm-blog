@@ -158,6 +158,16 @@ test("无新增也查全部旧链接。预演不落盘，正式写入后可重�
   assert.ok(read(page).includes("手改未同步"));
 });
 
+test("允许零入选，空候选也全量检查旧链接且不改整理日和页面", t => {
+  const { data, page, read, write, update, initial } = fixture(t);
+  write("batch.json", "[]");
+  write("content/journal/_meta.json", read("content/journal/_meta.json") + "\n");
+  const meta = read("content/journal/_meta.json");
+  assert.deepEqual(update("batch.json", "--write"), [author.url, feed.items[0].url]);
+  assert.deepEqual([read(data), read(page)], initial);
+  assert.equal(read("content/journal/_meta.json"), meta);
+});
+
 test("含 ASMR 作品的候选批次不会写入手记页或数据", t => {
   const { data, page, read, write, update, initial } = fixture(t);
   write("batch.json", JSON.stringify([post, { ...video, original: "【ASMR】纪念回" }]));

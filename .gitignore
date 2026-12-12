@@ -7,3 +7,4 @@ node_modules/
 /public/app.js
 /public/data/letters.json
 /public/data/events.json
+/public/data/account.json

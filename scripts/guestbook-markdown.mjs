@@ -10,7 +10,7 @@ function picture(href, label) {
 }
 
 // 只生成声明的 Markdown 标签。正文、标签文字和属性从各自的原始字符串转义，
-// 因此引号或 HTML 片段不会变成标记。预览文字同时收集，折叠短语无需截取 Markdown 源码。
+// 因此引号或 HTML 片段不会变成标记。卡片摘要只截取解析后的纯文字。
 function inline(text, resolve) {
   let html = "", plain = "", end = 0;
   for (const match of text.matchAll(inlineToken)) {
@@ -23,7 +23,8 @@ function inline(text, resolve) {
       const address = angle ?? destination ?? autolink;
       const href = resolve(address, image === "!");
       const caption = label || (image === "!" ? "留言图片" : address);
-      plain += caption;
+      // 图片说明留给详情中的 alt，避免拼进作者的正文摘要。
+      plain += image === "!" && href ? " " : caption;
       if (!href) html += escape(caption);
       else if (image === "!") html += picture(href, caption);
       else html += `<a href="${escape(href)}"${linkTargetAttributes(href)}>${escape(caption)}</a>`;
@@ -98,13 +99,15 @@ function markdown(text, resolve) {
   return { html: blocks.join("\n"), preview: preview.join("\n\n") };
 }
 
-export function renderGuestbookContent(text, images, source) {
+export function renderGuestbookContent(text, images, missingImage) {
   const local = new Map(images.map(image => [image.name, image.href]));
   const embedded = new Set();
   let imageCount = 0;
   function resolve(address, image) {
-    if (image) imageCount++;
-    if (isPublicWorkUrl(address)) return new URL(address).href;
+    if (isPublicWorkUrl(address)) {
+      if (image) imageCount++;
+      return new URL(address).href;
+    }
     // 本地引用只查本留言的图片表。目录分隔符在解码后仍要检查。
     let name;
     try {
@@ -115,7 +118,8 @@ export function renderGuestbookContent(text, images, source) {
     if (/[\\/:]/.test(name) || name === "." || name === "..") return undefined;
     const href = local.get(name);
     if (image) {
-      if (!href) throw new Error("找不到同目录图片 " + JSON.stringify(name) + " " + source);
+      if (!href) missingImage(name);
+      imageCount++;
       embedded.add(name);
     }
     return href;
@@ -126,7 +130,7 @@ export function renderGuestbookContent(text, images, source) {
     picture(image.href, `投稿图片 ${i + 1}`)).join("")}</div>` : "";
   return {
     bodyHtml: html + gallery,
-    previewText: preview,
+    plain: preview,
     imageCount: imageCount + rest.length,
   };
 }

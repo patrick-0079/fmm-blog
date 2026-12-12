@@ -8,17 +8,17 @@
 
 | 站内路径 | 内容 |
 | --- | --- |
-| `/` | 从花纹封面向下滚动，依次翻看手记、活动票根和来信。可在封面右下角暂停动画 |
+| `/` | 封面显示芙芙的 B 站粉丝、获赞和投稿总数。点粉丝数查看增长曲线。向下翻看手记、活动票根和来信，可在封面右下角暂停动画 |
 | `/journal/#entries` | 按类型和月份筛选手记。点动态卡片在站内读摘录，点「去 B 站看原文」查看完整动态，纪念视频直达播放页 |
 | `/events/` | 按时间和类别翻阅活动，从活动资料进入对应的信册 |
 | `/letters/` | 留下日常问候，按年份找信册。生日回可读 18 封生日来信，直播一周年收录了[《芙芙的晚安小屋》](https://1-year.芙眠眠nemu.space/)中的署名信与花海寄语 |
 | `/anniversary/` | 从「活动纪事」的直播一周年条目进入，看周年海报，选信纸、写祝福，在自己的浏览器里保存花笺 PNG |
 
-全站都有桌宠「小小芙」。桌面布局默认显示，紧凑布局默认隐藏。可在页底「回到页首」旁唤回，拖动换位置，点击调整大小、透明度或隐藏。浏览器分别记住两种布局的偏好。
+全站桌宠「小小芙」默认关闭。可在页底「回到页首」旁唤回，拖动换位置，点击调整大小、透明度或隐藏。浏览器分别记住桌面和紧凑布局的偏好。
 
 ## 给芙芙留言
 
-每条日常留言在 `content/guestbook/` 下用一个子文件夹，入口叫 `main.json`。正文支持 Markdown，图片可以一并上传。给某场活动的祝福，可从对应信册的「我也想留言」入口添加 `.txt` 文件。可复制的样式和网页步骤见[投稿说明](content/inbox/README.md)。
+每条日常留言在 `content/guestbook/` 下用一个子文件夹，在 `main.json` 里写上标题、公开昵称和日期。正文支持 Markdown，图片可以一并上传。留言板显示标题和摘要，点开卡片就能看全文和配图。给某场活动的祝福，可从对应信册的「我也想留言」入口添加 `.txt` 文件。可复制的样式和网页步骤见[投稿说明](content/inbox/README.md)。
 
 **投稿和 GitHub 账号信息会公开。** 请确认内容可以公开，避免留下联系方式。维护者审核、生成页面并发布后，留言才会出现在站内。周年花笺只在本地生成图片，保存花笺不会投稿。
 
@@ -40,11 +40,12 @@ npm run dev
 | 任务 | 编辑入口 | 单独更新与核对 |
 | --- | --- | --- |
 | 增加活动 | [活动目录](content/events/) 中每场一个 JSON | `npm run build` |
+| 每日记录账号数据 | [账号历史](content/account.json)，由[更新芙芙动态](skills/update-fufu-feed/SKILL.md)维护 | `node skills/update-fufu-feed/scripts/update-account.mjs --write` 后运行 `npm run build` |
 | 收录动态或纪念视频 | [手记目录](content/journal/) 每篇一个 JSON，整理日与作者在 `_meta.json` | `node scripts/render-feed.mjs` |
 | 信册和投稿 | [信册目录](content/letters/) 每册一个目录，另有[日常留言](content/guestbook/)和[活动投稿](content/inbox/) | `node scripts/render-letters.mjs` |
 | 调整页面、花笺或桌宠 | [React 组件](src/)、[花笺脚本](src/card.js)、[桌宠组件](public/fufu-pet/pet.js) | `npm run build` |
 
-[内容目录说明](content/README.md)列出文件名和可复制的示例。构建会扫描目录并生成页面及浏览器读取的数据。请把源文件和更新后的已跟踪页面一起交付。Wrangler 按 [wrangler.jsonc](wrangler.jsonc) 运行 `npm run build`，再使用 `public/` 中的静态文件。
+[内容目录说明](content/README.md)列出文件名和可复制的示例。构建会扫描目录并生成页面及浏览器读取的数据。请把源文件和更新后的已跟踪页面一起交付。Wrangler 按 [wrangler.jsonc](wrangler.jsonc) 构建静态页面并加载[首页账号接口](src/worker.js)。接口暂时不可用时保留最近的记录和更新时间。
 
 [项目文档索引](doc/README.md)收录了各模块的维护步骤、数据示例和排错方法。发布前查看[本地验证与发布](doc/operations.md)。自动化编码助手的协作说明见 [AGENTS.md](AGENTS.md)。
 

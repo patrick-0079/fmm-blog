@@ -2,7 +2,7 @@
 
 [文档索引](README.md) · [本地验证与发布](operations.md)
 
-芙眠眠手记是一个多页静态站点。维护者在本地整理数据，用两个 Node.js 脚本把选读、留言和信册写入 HTML。其他页面直接编辑。访客请求页面时就能收到正文，浏览器端 JavaScript 负责筛选、拆信、导出花笺和桌宠交互。
+芙眠眠手记使用预渲染的 React 单页应用。构建时将账号记录、手记、活动和来信写入静态页面。访客请求页面时就能收到正文，浏览器端 JavaScript 负责更新账号读数、筛选、拆信、导出花笺和桌宠交互。
 
 ## 从源文件到页面
 
@@ -10,12 +10,18 @@
 
 | 路径 | 源文件 | 数据与交互 |
 | --- | --- | --- |
-| `/` | [Home.jsx](../src/Home.jsx) | [motion.js](../src/motion.js) 管理滚动场景和减少动态效果 |
+| `/` | [Home.jsx](../src/Home.jsx)、[AccountStats.jsx](../src/AccountStats.jsx) | [账号记录](../content/account.json)生成首页三项计数和 `/data/account.json`，点粉丝数打开曲线。[motion.js](../src/motion.js) 管理滚动场景 |
 | `/journal/` | [Journal.jsx](../src/Journal.jsx) | [手记生成器](../scripts/render-feed.mjs) 生成 `/data/feed.json`，支持筛选与站内预览 |
 | `/events/` | [Events.jsx](../src/Events.jsx) | [活动目录](../content/events/) 生成 `/data/events.json`，按分类与时间查看 |
 | `/letters/` | [Letters.jsx](../src/Letters.jsx)、[Guestbook.jsx](../src/Guestbook.jsx) | [来信生成器](../scripts/render-letters.mjs) 合并日常留言、活动投稿与信册，生成 `/data/letters.json` |
 | `/letters/<slug>/` | [Letters.jsx](../src/Letters.jsx) 中的 `Album` 与 `Reader` | 分组、锚点、随机拆信和续信 |
 | `/anniversary/` | [Anniversary.jsx](../src/Anniversary.jsx) | [card.js](../src/card.js) 在浏览器里绘制、导出花笺 |
+
+## 首页账号数据
+
+- [采集脚本](../skills/update-fufu-feed/scripts/update-account.mjs)由每日更新任务在仓库中运行。构建只验证并读取[已保存记录](../content/README.md#首页账号统计)。无需数据库或云端定时任务。
+- [Worker](../src/worker.js)提供同域 `GET /api/account`，与采集脚本共用[名片读取逻辑](../src/account.js)。只请求固定 UID，不转发访客参数或凭据。边缘节点缓存成功结果 5 分钟，暂不可用时返回 `current: null` 并缓存 1 分钟。其他路径沿用静态资源处理。
+- 首屏展示最后一次采样及时间。首页标签可见时每 5 分钟尝试刷新，隐藏时暂停。只接受较新的有效读数，临时替换曲线当日末点或追加新日期。切换范围以最新读数的北京时间日期为准。访问页面不会改写仓库。
 
 ## 浏览器如何切换页面
 
