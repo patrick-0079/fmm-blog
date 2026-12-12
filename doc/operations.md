@@ -109,7 +109,19 @@ Get-ChildItem -LiteralPath $root -Recurse -Filter index.html -File | ForEach-Obj
 | 自定义域名 | `blog.xn--nemu-k77ja176r.space`，对应 [blog.芙眠眠nemu.space](https://blog.芙眠眠nemu.space/) |
 | `workers_dev` | `false` |
 
-仓库根目录是构建目录，环境需支持 Node 24 和 `npm ci`。若通过 Git 连接 Workers Builds，需要另行确认仓库、分支、权限与触发器。配置为 `npx wrangler deploy` 时，Wrangler 会执行 `wrangler.jsonc` 的 `build.command`，无需在控制台重复指定相同的构建命令。使用其他发布程序直接上传静态资源时先执行 `npm run build`，包括 Git 忽略的 `app.js`、`data/events.json`、`data/letters.json` 和留言配图。参考 [Workers Builds 环境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)和[构建配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)。
+### 自动构建与部署
+
+Cloudflare Workers Builds 已连接 [patrick-0079/fmm-blog](https://github.com/patrick-0079/fmm-blog)。在 `fmm-blog` 的「设置 → 构建」中维护以下触发器。更新 `main` 前请完成内容审核，合并 PR 也会触发正式发布。
+
+| 配置 | 当前值 |
+| --- | --- |
+| 触发器 | `fmm-blog main` |
+| 生产分支 | 仅 `main`，包含所有路径（`*`），无排除项。只改文档也会触发 |
+| 根目录 | `/`，使用 `.node-version` 指定的 Node 24 和 `package-lock.json` 安装依赖 |
+| 构建命令 | `npm test`，单元测试失败时停止发布 |
+| 部署命令 | `npx wrangler deploy`，Wrangler 先按 `wrangler.jsonc` 运行 `npm run build`，再发布 `public/` |
+
+构建凭据由 Cloudflare 管理。若更换凭据，在触发器中检查配置，勿将密钥写入仓库。参考 [Workers Builds 环境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)和[构建配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)。
 
 先执行本地发布检查，命令会构建并检查静态资源，不上传版本。
 
@@ -120,9 +132,11 @@ npx wrangler deploy --dry-run
 ### 正式发布
 
 1. 核对待发布的版本、账户和域名，记录上一份可恢复的完整版本。确认 `public/` 内的新增文件、尚未提交的改动和旧信册目录都符合发布意图。Wrangler 读取工作区内的静态目录。
-2. 推送代码后，先核对 Cloudflare 是否已为本次提交启动构建。没有关联构建时，使用已授权的 `npx wrangler deploy` 或 Cloudflare Workers API 将同一提交的静态产物发布到目标 Worker。记录提交号及线上版本，避免重复发布。仅更新仓库文档时无需部署。
+2. 推送到 `main` 后，在 Cloudflare 核对本次提交号、构建结果及线上版本。若没有对应构建，检查 GitHub 应用的仓库访问权限、分支和路径规则。若构建失败，查看日志，修复后重新构建。避免重复发布。
 3. 访问正式域名，核对本次修改的代表性内容、深层页面和本地资源。若更新了信册，分别检查信册架、详情页及活动反向链接。记录验证范围。
 4. 若需恢复，先确认受影响的版本和可用的上一版本。使用已核实的上一个部署版本恢复，或在独立目录准备对应的完整静态文件，先预览、检查，再按相同流程发布。避免覆盖当前工作区的未提交修改。恢复后核对同一组页面。
+
+自动构建不可用时，可在授权范围内从同一提交执行 `npm ci` 和 `npx wrangler deploy`。若通过 Workers API 直接上传静态资源，先执行 `npm run build`，上传完整的 `public/`，包括 Git 忽略的 `app.js`、`data/events.json`、`data/letters.json` 和留言配图。
 
 ## 常见问题
 
