@@ -3,145 +3,205 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>芙眠眠手记 · 芙眠眠 nemu 直播一周年</title>
-  <meta name="description" content="芙眠眠 nemu 的直播一周年纪念手记。认识芙芙，一起等到周年约定的那一刻。">
-  <meta name="theme-color" content="#fbf8f4">
-  <meta property="og:title" content="芙眠眠 nemu · 直播一周年">
-  <meta property="og:description" content="从第一次见面，到这一年的每一句晚安。">
-  <meta property="og:image" content="https://blog.芙眠眠nemu.space/images/anniversary-knit-wide.webp">
-  <meta property="og:image:alt" content="穿奶油色高领毛衣、手捧花束的芙眠眠">
+  <title>芙眠眠手记 · 日常、活动与芙妮宝来信</title>
+  <meta name="description" content="选读芙眠眠 nemu 的 B 站动态，重温纪念视频，翻阅活动纪事与芙妮宝来信。">
+  <meta name="theme-color" content="#faf8f1">
+  <meta property="og:title" content="芙眠眠的日常手记">
+  <meta property="og:description" content="把直播间外的小事，一页一页收好。">
+  <meta property="og:image" content="https://blog.芙眠眠nemu.space/images/journal-desk.webp">
   <link rel="canonical" href="https://blog.芙眠眠nemu.space/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/card.css">
-  <link rel="stylesheet" href="/celebration.css">
-  <script defer src="/anniversary.js"></script>
-  <script defer src="/card.js"></script>
+  <link rel="stylesheet" href="/journal.css">
+  <script defer src="/journal.js"></script>
+  <link rel="stylesheet" href="/fufu-pet/restore.css">
+  <script type="module" src="/fufu-pet/pet.js"></script>
 </head>
-<body>
-  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
-    <symbol id="blossom" viewBox="0 0 40 40">
-      <path id="petal" d="M20 19.8C15.8 17.5 13 13 13.6 8.9c.4-3 2.3-5.3 4.2-6.4L20 5.1l2.2-2.6c2.3 1.4 3.9 3.7 4.2 6.4.5 4.2-2.3 8.7-6.4 10.9Z"/>
-      <use href="#petal" transform="rotate(72 20 20)"/><use href="#petal" transform="rotate(144 20 20)"/>
-      <use href="#petal" transform="rotate(216 20 20)"/><use href="#petal" transform="rotate(288 20 20)"/>
-      <circle cx="20" cy="20" r="2.5" fill="var(--center,#fff1e7)"/>
-    </symbol>
-    <symbol id="bili" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 2.5 3 3.3m7-3.3-3 3.3"/><rect x="2.4" y="6" width="19.2" height="14.8" rx="3.5"/><path d="M7.2 11.5v3.2m9.6-3.2v3.2m-6.6 2q1.8 1.3 3.6 0"/></g></symbol>
+<body id="top">
+  <svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4.8c3.6-.8 6.4-.2 9 1.6 2.6-1.8 5.4-2.4 9-1.6v14c-3.4-.6-6-.2-9 1.5-3-1.7-5.6-2.1-9-1.5zM12 6.4v13.9"/></symbol>
+      <symbol id="i-feather" viewBox="0 0 24 24"><path d="M4 21 16 9M7 17c-2-5.5 4.5-13.9 13-14 .4 8.7-4.4 15.5-13 14Zm4-4h6"/></symbol>
+      <symbol id="i-bili" viewBox="0 0 24 24"><path d="m6.5 2.5 3 3.3m8-3.3-3 3.3"/><rect x="2.1" y="6" width="19.8" height="14.8" rx="3.4"/><path d="M7.6 11.4v2.8m8.8-2.8v2.8m-6.3 1.2c1.2 1 2.6 1 3.8 0"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v5m9-5v5M4 11h16"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h15M4 12h11M4 18h7"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.9 7.8a6 6 0 0 0 0 8.4m8.2-8.4a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-flower" viewBox="0 0 28 28"><g fill="currentColor" stroke="none"><ellipse cx="14" cy="7.3" rx="3.4" ry="5.2"/><ellipse cx="14" cy="7.3" rx="3.4" ry="5.2" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.3" rx="3.4" ry="5.2" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.3" rx="3.4" ry="5.2" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.3" rx="3.4" ry="5.2" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.3" rx="3.4" ry="5.2" transform="rotate(300 14 14)"/><circle cx="14" cy="14" r="2.7"/></g></symbol>
+    </defs>
   </svg>
-  <div id="journal">
-    <a class="skip" href="#main">跳到正文</a>
-    <header class="masthead">
-      <div class="masthead-inner page-width">
-        <a class="brand" href="#poster" aria-label="芙眠眠手记首页">
-          <svg class="brand-flower" aria-hidden="true"><use href="#blossom"/></svg>
-          <span>芙眠眠手记</span><i lang="en">Nemu Journal</i>
+  <a class="skip" href="#entries">跳到手记</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="芙眠眠手记 Nemu Journal 首页"><span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg><span>✧</span></span><span class="brand-type"><strong>芙眠眠手记</strong><i lang="en">Nemu Journal</i></span></a>
+      <nav aria-label="主导航">
+        <a href="#top" class="nav-home" aria-current="location"><span><span class="long-label">手记</span>首页</span></a>
+        <a href="#entries"><span><span class="long-label">手记</span>选读</span></a>
+        <a href="/events/">活动纪事</a>
+        <a href="/letters/">芙妮宝来信</a>
+        <a href="/anniversary/">周年纪念</a>
+      </nav>
+      <a class="space-link" href="https://space.bilibili.com/3546844953054084"><svg class="icon"><use href="#i-bili"/></svg>B 站主页<svg class="icon tiny"><use href="#i-out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="cover" aria-labelledby="cover-title">
+      <picture><source media="(max-width: 620px)" srcset="/images/journal-desk-mobile.webp"><img class="cover-art" src="/images/journal-desk.webp" alt="芙芙举起草莓铅笔，冲读者一笑。一只小狐狸玩偶趴在她摊开的手账旁。" width="1800" height="750" fetchpriority="high"></picture>
+      <div class="cover-copy">
+        <p class="cover-kicker" lang="en"><span></span> FROM NEMU’S DESK</p>
+        <h1 id="cover-title">芙眠眠的<br><span>日常手记</span><svg class="hero-flower icon" aria-hidden="true"><use href="#i-flower"/></svg></h1>
+        <p class="cover-intro">把直播间外的小事，一页一页收好。</p>
+        <div class="cover-actions"><a class="read-button" href="#entries"><svg class="icon"><use href="#i-book"/></svg>翻开手记<svg class="icon"><use href="#i-arrow"/></svg></a><a class="feature-link" href="/notes/521/">读卷首选文 <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <div class="cover-signature" aria-hidden="true">Nemu <span>✧</span></div>
+    </section>
+    <div class="reading-layout">
+      <section id="entries" class="entries" aria-labelledby="entries-heading">
+        <div class="section-head"><h2 id="entries-heading"><svg class="icon"><use href="#i-feather"/></svg>手记选读</h2><i lang="en">Selected entries</i><span class="heading-line"></span><small id="entry-count">共 9 篇</small></div>
+        <div class="feed-toolbar" hidden>
+          <div class="filters" role="group" aria-label="按内容类型筛选"></div>
+          <div class="feed-options">
+            <label class="sort"><svg class="icon"><use href="#i-calendar"/></svg><select class="month-select" aria-label="按月份筛选"><option value="">全部月份</option></select><svg class="icon down"><use href="#i-chevron"/></svg></label>
+            <label class="sort"><svg class="icon"><use href="#i-sort"/></svg><select class="order-select" aria-label="手记排序"><option value="new">最新在前</option><option value="old">最早在前</option></select><svg class="icon down"><use href="#i-chevron"/></svg></label>
+          </div>
+        </div>
+        <p class="sr-only" id="feed-status" role="status"></p>
+        <div class="entry-list" id="entry-list">
+          <!-- feed:start -->
+          <article class="entry-card" data-type="dynamic" data-month="2026-12">
+            <a href="https://www.bilibili.com/opus/1280418673973002272">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>DEC · 2026</small><b>11</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span>
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2026-12-11T11:18:24+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2026.12.11</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1280418673973002272">天好冷，你记得多穿一件外套，我说冷的时候好脱下来给我</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="video" data-month="2026-12">
+            <a href="https://www.bilibili.com/video/BV1dp1CzLELU/">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>DEC · 2026</small><b>02</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span><img src="https://i1.hdslb.com/bfs/archive/f8097396a4b5b0511fa79e84b0eccca29b7f99d6.jpg@1200w_630h" alt="周年纪念回感谢视频的封面" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg>纪念视频</span><time datetime="2026-12-02T16:51:30+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2026.12.02</time><span class="entry-author">芙眠眠nemu</span></div>
+                <h3>【感谢视频】纪念回的感谢ovo</h3>
+                <span class="entry-read">观看视频 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2026-11">
+            <a href="https://www.bilibili.com/opus/1276108974963294216">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>NOV · 2026</small><b>29</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span><img src="https://i1.hdslb.com/bfs/new_dyn/8b59913eae85551aff7e8077f80dc96a3546844953054084.jpg@468w_352h_1c.webp" alt="芙芙晒出的礼物开箱照片" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2026-11-29T20:34:34+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2026.11.29</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1276108974963294216">拆开这个的瞬间除了震撼也没有别的想法了！?
+谢谢rabe总@Rabe_ 的大礼包TAT我要把这些当圣遗物供起来呜呜呜呜</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2026-10">
+            <a href="https://www.bilibili.com/opus/1255324309650407429">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>OCT · 2026</small><b>04</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span>
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2026-10-04T20:19:00+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2026.10.04</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1255324309650407429">突然发现我的优点好多，会用智能手机，能自主呼吸，饿了会吃饭，下雨不光知道往家跑还会打伞，像我这种成熟女人不多了!</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2026-06">
+            <a href="https://www.bilibili.com/opus/1214393593430540289">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>JUN · 2026</small><b>16</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span><img src="https://i1.hdslb.com/bfs/new_dyn/33a38914fdd098350ee692ae1ff0c8bd3546844953054084.jpg@468w_352h_1c.webp" alt="纸箱里装着各种包装的猫粮和小零食" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2026-06-16T13:07:00+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2026.06.16</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1214393593430540289">谢谢@年年Lull 投喂家里的小猫！满满一箱猫粮零食，小猫咪今日幸福感直接拉满啦！！</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2026-05">
+            <a href="https://www.bilibili.com/opus/1204789428095025175">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>MAY · 2026</small><b>21</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span><img src="https://i1.hdslb.com/bfs/new_dyn/0d626263cf0a80acf4eb5828dc2ea98b3546844953054084.jpg@468w_614h_1c.webp" alt="手记搭配的一张观众名单长图" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2026-05-21T15:58:00+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2026.05.21</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1204789428095025175">有你们在的每一天，我都觉得自己挺幸运的。</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2025-12">
+            <a href="https://www.bilibili.com/opus/1152280631084843033">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>DEC · 2025</small><b>31</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span>
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2025-12-31"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2025.12.31</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1152280631084843033">做助眠直播最开心的，就是能感觉到屏幕那边从闲聊到没有动静，想象大家一点点放松下来的样子。</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2025-12">
+            <a href="https://www.bilibili.com/opus/1141192889570689024">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>DEC · 2025</small><b>01</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span><img src="https://i1.hdslb.com/bfs/new_dyn/91040a1139e6446f81e21abd48758b2d3546844953054084.png@468w_352h_1c.webp" alt="芙芙的半身形象四周围着首播弹幕" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2025-12-01T06:51:00+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2025.12.01</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1141192889570689024">但是当看到大家进入直播间，用弹幕和我打招呼的那一刻，所有不安就瞬间被治愈了！</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="entry-card" data-type="dynamic" data-month="2025-10">
+            <a href="https://www.bilibili.com/opus/1129914339823714325">
+              <div class="entry-media">
+                <span class="entry-dateline" aria-hidden="true"><small>OCT · 2025</small><b>31</b><svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg></span><img src="https://i1.hdslb.com/bfs/new_dyn/e052428456acb873450a710b517650223546844953054084.png@468w_352h_1c.webp" alt="芙芙的角色介绍卡，附正面形象和不同表情" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </div>
+              <div class="entry-copy">
+                <div class="entry-meta"><span class="type"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>动态摘录</span><time datetime="2025-10-31T21:24:00+08:00"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>2025.10.31</time><span class="entry-author">芙眠眠nemu</span></div>
+                <blockquote cite="https://www.bilibili.com/opus/1129914339823714325">你好~这里是刚刚搬来，住在你隔壁的芙眠眠nemu！(๑&gt;ᴗ&lt;๑)ﾉ</blockquote>
+                <span class="entry-read">阅读原动态 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <!-- feed:end -->
+        </div>
+        <button class="more" type="button" hidden>翻看更多手记 <svg class="icon"><use href="#i-chevron"/></svg></button>
+        <p id="feed-collected">整理于 2026.12.12</p>
+        <a class="all-updates" href="https://space.bilibili.com/3546844953054084/dynamic">到 B 站查看全部动态 <svg class="icon"><use href="#i-out"/></svg></a>
+      </section>
+      <aside class="sidebar" aria-label="芙芙与周年典藏">
+        <section class="profile" id="about" aria-labelledby="profile-title">
+          <div class="tape" aria-hidden="true"></div>
+          <div class="profile-heading"><svg class="icon"><use href="#i-flower"/></svg><h2 id="profile-title">关于芙芙</h2><i lang="en">Profile</i></div>
+          <div class="profile-id"><img src="/images/nemu-portrait.webp" alt="戴爱心发卡、举着草莓铅笔的芙芙" width="68" height="68"><div><strong>芙眠眠 <i lang="en">nemu</i></strong><span>B 站虚拟主播</span></div></div>
+          <p>粉色长发，发间一颗小爱心。<br>在直播间陪大家聊天，也陪大家入眠。</p>
+          <a class="live-link" href="https://live.bilibili.com/1923359481"><svg class="icon"><use href="#i-broadcast"/></svg>去芙芙的直播间<svg class="icon end"><use href="#i-out"/></svg></a>
+        </section>
+        <a class="archive-card" href="/anniversary/">
+          <img src="/images/anniversary-knit-wide.webp" width="360" height="225" alt="">
+          <span class="archive-content"><small lang="en">ANNIVERSARY</small><strong>一周年纪念册</strong><span>重温周年之夜 <svg class="icon"><use href="#i-arrow"/></svg></span></span>
         </a>
-        <nav aria-label="主导航">
-          <a href="#poster">纪念海报</a><a href="#about">关于芙芙</a><a href="#anniversary">周年之约</a><a href="#wishes" hidden>写花笺</a>
-        </nav>
-        <a class="bili-link" href="https://space.bilibili.com/3546844953054084"><svg aria-hidden="true"><use href="#bili"/></svg><span>B 站主页</span></a>
-      </div>
-    </header>
-    <main id="main" class="page-width">
-      <section class="poster" id="poster" aria-labelledby="poster-title">
-        <picture class="poster-art">
-          <source media="(max-width: 660px)" srcset="/images/anniversary-knit-portrait.webp">
-          <img src="/images/anniversary-knit-wide.webp" width="1536" height="1024" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花" fetchpriority="high">
-        </picture>
-        <div class="poster-content">
-          <p class="issue"><svg aria-hidden="true"><use href="#blossom"/></svg>直播纪念特刊<span></span><span lang="en">ANNIVERSARY ISSUE</span></p>
-          <h1 id="poster-title"><span class="first-line">芙眠眠<i lang="en">nemu</i></span><span>直播一周年</span></h1>
-          <p class="dedication">从第一次见面，到这一年的每一句晚安。</p>
-          <a class="ticket" href="https://1-year.芙眠眠nemu.space/"><svg aria-hidden="true"><use href="#blossom"/></svg>前往周年纪念页</a>
-          <p class="dates"><time datetime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time datetime="2026-12-01">2026.12.01</time></p>
-        </div>
-        <div class="postmark" aria-hidden="true"><svg><use href="#blossom"/></svg><i>1st</i><small>ANNIVERSARY</small></div>
-      </section>
-      <section class="profile" id="about" aria-labelledby="about-title">
-        <div class="profile-stationery" aria-hidden="true">
-          <div class="profile-cameo"></div>
-          <i lang="en">Nemu · December 2026</i>
-        </div>
-        <div class="section-copy">
-          <p class="eyebrow" lang="en"><span></span> ABOUT NEMU</p>
-          <h2 id="about-title">认识一下芙芙</h2>
-          <p>芙眠眠 nemu，大家也叫她「芙芙」。粉色的头发，发间的一枚爱心，还有一绿一粉的眼睛，都是认出她的小线索。</p>
-          <p>2025 年 12 月 1 日，芙芙第一次在 B 站开播。这束周年小花送给她，也送给每一位来直播间说过晚安的人。</p>
-          <a class="text-link" href="https://space.bilibili.com/3546844953054084"><svg aria-hidden="true"><use href="#bili"/></svg>去 B 站看看芙芙</a>
-        </div>
-      </section>
-      <section class="anniversary" id="anniversary" aria-labelledby="anniversary-title">
-        <div class="section-copy">
-          <p class="eyebrow" lang="en"><span></span> SAVE THE DATE</p>
-          <h2 id="anniversary-title">十二月的约定</h2>
-          <p><time id="anniversary-date" datetime="2026-12-01T22:00:00+08:00">2026 年 12 月 1 日 22:00</time>（北京时间），芙芙的周年直播开场。<br>把这个冬夜留给芙芙，一起庆祝直播一周年。</p>
-          <a class="text-link" href="https://live.bilibili.com/1923359481">芙眠眠直播间</a>
-        </div>
-        <div class="countdown-note">
-          <p class="note-dateline" lang="en">DECEMBER <span>✳</span> 2026</p>
-          <p id="clock-title">周年直播倒计时</p>
-          <div class="clock" role="timer" aria-labelledby="clock-title" hidden>
-            <span><b data-unit>00</b>天</span><span><b data-unit>00</b>时</span><span><b data-unit>00</b>分</span><span><b data-unit>00</b>秒</span>
-          </div>
-          <noscript><p>12 月 1 日 · 22:00（北京时间）</p></noscript>
-        </div>
-      </section>
-      <section class="wish-card" id="wishes" aria-labelledby="wish-title" data-wish-card hidden>
-        <div class="wish-editor">
-          <p class="eyebrow" lang="en"><span></span> ANNIVERSARY POSTCARD</p>
-          <h2 id="wish-title">写一张周年花笺</h2>
-          <div class="wish-field-label">
-            <label for="wish-message">给芙芙的祝福</label>
-            <span id="wish-count">最多 48 字</span>
-          </div>
-          <textarea id="wish-message" rows="3" aria-describedby="wish-count" placeholder="写下想对芙芙说的话……">一周年快乐！愿以后的每个夜晚，都有喜欢的歌和好梦。</textarea>
-          <fieldset class="wish-palette">
-            <legend>信纸颜色</legend>
-            <label><input type="radio" name="wish-paper" value="rose" checked><span class="wish-swatch"></span>蔷薇粉</label>
-            <label><input type="radio" name="wish-paper" value="cream"><span class="wish-swatch"></span>奶油白</label>
-            <label><input type="radio" name="wish-paper" value="lilac"><span class="wish-swatch"></span>丁香紫</label>
-          </fieldset>
-          <button type="button" class="ticket wish-download">保存花笺 PNG</button>
-          <p class="wish-status" role="status"></p>
-        </div>
-        <figure class="wish-desk">
-          <canvas class="wish-preview" width="1200" height="800" role="img" aria-label="周年花笺预览"></canvas>
-        </figure>
-      </section>
-    </main>
-    <footer class="page-width"><a class="footer-brand" href="#poster"><svg aria-hidden="true"><use href="#blossom"/></svg>芙眠眠手记</a><span lang="en">Nemu Journal · 2026</span></footer>
-  </div>
-  <main class="celebration" id="celebration" aria-labelledby="celebration-title" hidden>
-    <picture class="celebration-art">
-      <source media="(max-width: 660px)" srcset="/images/anniversary-knit-portrait.webp">
-      <img src="/images/anniversary-knit-wide.webp" width="1536" height="1024" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花">
-    </picture>
-    <div class="celebration-petals" aria-hidden="true">
-      <span style="--x: 8%; --y: 15%">✦</span>
-      <span class="wide-only" style="--x: 56%; --y: 17%">✦</span>
-      <span class="wide-only" style="--x: 62%; --y: 36%">✦</span>
-      <span style="--x: 91%; --y: 17%">✦</span>
-      <span style="--x: 96%; --y: 49%">✦</span>
-      <span style="--x: 45%; --y: 83%">✦</span>
-      <span style="--x: 13%; --y: 84%; --angle: -24deg"></span>
-      <span class="wide-only" style="--x: 45%; --y: 13%; --angle: 28deg"></span>
-      <span class="wide-only" style="--x: 58%; --y: 11%; --angle: 39deg"></span>
-      <span class="wide-only" style="--x: 65%; --y: 66%; --angle: -48deg"></span>
-      <span style="--x: 88%; --y: 57%; --angle: 20deg"></span>
-      <span style="--x: 93%; --y: 30%; --angle: -30deg"></span>
-      <span style="--x: 48%; --y: 90%; --angle: 55deg"></span>
+      </aside>
     </div>
-    <div class="celebration-copy">
-      <p class="celebration-name"><svg aria-hidden="true"><use href="#blossom"/></svg>芙眠眠 <i lang="en">nemu</i></p>
-      <p class="celebration-dates"><time datetime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time datetime="2026-12-01">2026.12.01</time></p>
-      <h1 id="celebration-title" tabindex="-1"><span>芙芙，</span><span>直播一周年<strong>快乐！</strong></span></h1>
-      <p class="celebration-thanks">谢谢这一年的每一句晚安。</p>
-      <div class="celebration-links">
-        <a class="ticket" href="https://live.bilibili.com/1923359481">芙眠眠直播间 <span aria-hidden="true">↗</span></a>
-        <a class="celebration-link" href="https://1-year.芙眠眠nemu.space/">周年纪念页 <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-    <div class="celebration-stamp" aria-hidden="true"><i>1st</i><small>ANNIVERSARY</small></div>
   </main>
+  <fufu-pet></fufu-pet>
+  <button type="button" hidden data-pet-restore>唤回小小芙</button>
+  <footer><div class="wrap footer-inner"><span><svg class="icon"><use href="#i-flower"/></svg>芙眠眠手记 <i lang="en">Nemu Journal</i><span class="credit">粉丝整理</span></span><a href="#top">回到页首 ↑</a></div></footer>
 </body>
 </html>

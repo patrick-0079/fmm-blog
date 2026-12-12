@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>直播一周年纪念 · 芙眠眠手记</title>
+  <meta name="description" content="芙眠眠直播一周年的纪念海报与花笺。">
+  <meta name="theme-color" content="#fbf8f4">
+  <meta property="og:title" content="芙眠眠 nemu · 直播一周年">
+  <meta property="og:description" content="从第一次见面，到这一年的每一句晚安。">
+  <meta property="og:image" content="https://blog.芙眠眠nemu.space/images/anniversary-knit-wide.webp">
+  <meta property="og:image:alt" content="穿奶油色高领毛衣、手捧花束的芙眠眠">
+  <link rel="canonical" href="https://blog.芙眠眠nemu.space/anniversary/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/anniversary/archive.css">
+  <link rel="stylesheet" href="/card.css">
+  <link rel="stylesheet" href="/celebration.css">
+  <script defer src="/card.js"></script>
+  <link rel="stylesheet" href="/fufu-pet/restore.css">
+  <script type="module" src="/fufu-pet/pet.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="blossom" viewBox="0 0 40 40">
+      <path id="petal" d="M20 19.8C15.8 17.5 13 13 13.6 8.9c.4-3 2.3-5.3 4.2-6.4L20 5.1l2.2-2.6c2.3 1.4 3.9 3.7 4.2 6.4.5 4.2-2.3 8.7-6.4 10.9Z"/>
+      <use href="#petal" transform="rotate(72 20 20)"/><use href="#petal" transform="rotate(144 20 20)"/>
+      <use href="#petal" transform="rotate(216 20 20)"/><use href="#petal" transform="rotate(288 20 20)"/>
+      <circle cx="20" cy="20" r="2.5" fill="var(--center,#fff1e7)"/>
+    </symbol>
+  </svg>
+  <nav class="archive-nav" aria-label="周年归档导航">
+    <a href="/"><span aria-hidden="true">←</span> 返回博客</a>
+    <a href="/events/#event-2026-12-01">活动资料</a>
+    <a href="/letters/first-anniversary/">芙妮宝来信</a>
+    <a href="#wishes" hidden>写周年花笺 <span aria-hidden="true">↓</span></a>
+  </nav>
+  <main>
+    <section class="celebration" id="celebration" aria-labelledby="celebration-title">
+      <picture class="celebration-art">
+        <source media="(max-width: 660px)" srcset="/images/anniversary-knit-portrait.webp">
+        <img src="/images/anniversary-knit-wide.webp" width="1536" height="1024" fetchpriority="high" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花">
+      </picture>
+      <div class="celebration-petals" aria-hidden="true">
+        <span style="--x: 8%; --y: 15%">✦</span>
+        <span class="wide-only" style="--x: 56%; --y: 17%">✦</span>
+        <span class="wide-only" style="--x: 62%; --y: 36%">✦</span>
+        <span style="--x: 91%; --y: 17%">✦</span>
+        <span style="--x: 96%; --y: 49%">✦</span>
+        <span style="--x: 45%; --y: 83%">✦</span>
+        <span style="--x: 13%; --y: 84%; --angle: -24deg"></span>
+        <span class="wide-only" style="--x: 45%; --y: 13%; --angle: 28deg"></span>
+        <span class="wide-only" style="--x: 58%; --y: 11%; --angle: 39deg"></span>
+        <span class="wide-only" style="--x: 65%; --y: 66%; --angle: -48deg"></span>
+        <span style="--x: 88%; --y: 57%; --angle: 20deg"></span>
+        <span style="--x: 93%; --y: 30%; --angle: -30deg"></span>
+        <span style="--x: 48%; --y: 90%; --angle: 55deg"></span>
+      </div>
+      <div class="celebration-copy">
+        <p class="celebration-name"><svg aria-hidden="true"><use href="#blossom"/></svg>芙眠眠 <i lang="en">nemu</i></p>
+        <p class="celebration-dates"><time datetime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time datetime="2026-12-01">2026.12.01</time></p>
+        <h1 id="celebration-title" tabindex="-1"><span>芙芙，</span><span>直播一周年<strong>快乐！</strong></span></h1>
+        <p class="celebration-thanks">谢谢这一年的每一句晚安。</p>
+        <div class="celebration-links">
+          <a class="ticket" href="https://live.bilibili.com/1923359481">芙眠眠直播间 <span aria-hidden="true">↗</span></a>
+          <a class="celebration-link" href="https://1-year.芙眠眠nemu.space/">周年纪念页 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="celebration-stamp" aria-hidden="true"><i>1st</i><small>ANNIVERSARY</small></div>
+    </section>
+    <section class="wish-card" id="wishes" aria-labelledby="wish-title" data-wish-card hidden>
+      <div class="wish-editor">
+        <p class="eyebrow" lang="en"><span></span> ANNIVERSARY POSTCARD</p>
+        <h2 id="wish-title">写一张周年花笺</h2>
+        <div class="wish-field-label">
+          <label for="wish-message">给芙芙的祝福</label>
+          <span id="wish-count">最多 48 字</span>
+        </div>
+        <textarea id="wish-message" rows="3" aria-describedby="wish-count" placeholder="写下想对芙芙说的话……">一周年快乐！愿以后的每个夜晚，都有喜欢的歌和好梦。</textarea>
+        <fieldset class="wish-palette">
+          <legend>信纸颜色</legend>
+          <label><input type="radio" name="wish-paper" value="rose" checked><span class="wish-swatch"></span>蔷薇粉</label>
+          <label><input type="radio" name="wish-paper" value="cream"><span class="wish-swatch"></span>奶油白</label>
+          <label><input type="radio" name="wish-paper" value="lilac"><span class="wish-swatch"></span>丁香紫</label>
+        </fieldset>
+        <button type="button" class="ticket wish-download">保存花笺 PNG</button>
+        <p class="wish-status" role="status"></p>
+      </div>
+      <figure class="wish-desk">
+        <canvas class="wish-preview" width="1200" height="800" role="img" aria-label="周年花笺预览"></canvas>
+      </figure>
+    </section>
+  </main>
+  <fufu-pet></fufu-pet>
+  <button type="button" hidden data-pet-restore>唤回小小芙</button>
+</body>
+</html>

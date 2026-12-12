@@ -2,6 +2,10 @@
   "name": "fmm-blog",
   "compatibility_date": "2026-10-31",
   "workers_dev": false,
+  "build": {
+    "command": "node scripts/render-feed.mjs && node scripts/render-letters.mjs",
+    "watch_dir": ["scripts", "content", "public/data"]
+  },
   "assets": { "directory": "./public" },
   "routes": [
     { "pattern": "blog.xn--nemu-k77ja176r.space", "custom_domain": true }

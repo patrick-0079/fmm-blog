@@ -151,27 +151,30 @@
   }
 
   function refresh() {
-    const chars = characters(message.value);
-    if (chars.length > limit) message.value = chars.slice(0, limit).join('');
     const text = message.value;
+    const chars = characters(text);
+    const excess = chars.length - limit;
     const colors = palettes[card.querySelector('input:checked').value];
-    count.textContent = Math.min(chars.length, limit) + ' / ' + limit + ' 字';
-    download.disabled = !text.trim();
-    canvas.setAttribute('aria-label', colors.name + '周年花笺预览。' + text);
-    draw(text, colors);
+    // 只缩短预览，保留输入框里的署名、光标位置和撤销记录。
+    const preview = excess > 0 ? chars.slice(0, limit).join('') + '…' : text;
+    count.textContent = chars.length + ' / ' + limit + ' 字';
+    message.setAttribute('aria-invalid', String(excess > 0));
+    download.disabled = excess > 0 || !text.trim();
+    status.textContent = excess > 0 ? '超出 ' + excess + ' 字，请删减后再保存。' : '';
+    canvas.setAttribute('aria-label', colors.name + '周年花笺预览。' + preview);
+    draw(preview, colors);
   }
 
   message.addEventListener('input', event => {
-    if (event.isComposing) return;
-    status.textContent = '';
-    refresh();
+    if (!event.isComposing) refresh();
   });
   message.addEventListener('compositionend', refresh);
-  card.querySelector('.wish-palette').addEventListener('change', () => {
-    status.textContent = '';
-    refresh();
-  });
+  card.querySelector('.wish-palette').addEventListener('change', refresh);
+  // 浏览器往返时可能在脚本初始化后才恢复表单，且不会触发 input 或 change。
+  window.addEventListener('pageshow', refresh);
   download.addEventListener('click', () => {
+    refresh();
+    if (download.disabled) return;
     const link = document.createElement('a');
     link.download = '芙眠眠-一周年花笺.png';
     link.href = canvas.toDataURL('image/png');
