@@ -2,6 +2,7 @@ import { CollectionCover, Icon, Link, isExternal, RemoteImage, space } from "./s
 import { dotted, eventsView } from "./collections.js";
 
 function Event({ item, hidden }) {
+  const source = item.links.find(link => link.excerpt);
   return <article id={"event-" + item.date} className="event" data-kind={item.kind} hidden={hidden}>
     <time dateTime={item.date}>
       <span>{item.date.slice(0, 4)}</span><strong>{dotted(item.date.slice(5))}</strong>
@@ -15,7 +16,7 @@ function Event({ item, hidden }) {
     <div className="event-copy">
       <span className="event-kind">{item.kind}</span>
       <h2>{item.title}</h2>
-      <p>{item.text}</p>
+      {source && <blockquote cite={source.href}>{source.excerpt}</blockquote>}
       {item.links.length > 0 && <div className="event-resources">
         {item.links.map(({ href, label }) =>
           <Link key={href} href={href}>{label} <Icon name={isExternal(href) ? "out" : "arrow"}/></Link>)}

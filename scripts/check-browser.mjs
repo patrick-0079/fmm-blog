@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readAlbums } from "./content-store.mjs";
+import { readAlbums, readEvents } from "./content-store.mjs";
 import { chromium } from "playwright-core";
 import { serve } from "./serve.mjs";
 import { readAccount } from "./account-store.mjs";
@@ -8,6 +8,8 @@ const { account } = await readAccount();
 const saved = account.samples.at(-1);
 const letters = (await readAlbums())
   .find(album => album.slug === "birthday-2026").letters;
+const eventQuotes = (await readEvents()).flatMap(event => event.links
+  .filter(link => link.excerpt).map(link => [event.date, link.href, link.excerpt]));
 const server = await serve(0);
 const origin = "http://127.0.0.1:" + server.address().port;
 const errors = [];
@@ -107,6 +109,14 @@ async function exercise(width) {
   await page.keyboard.press("Escape");
   await click("nav a[href='/events/']");
   await checkRoute("/events/");
+  const quotes = find(".event-copy blockquote");
+  assert.deepEqual(await quotes.evaluateAll(nodes => nodes.map(q =>
+    [q.closest(".event").querySelector("time").dateTime, q.cite, q.textContent])), eventQuotes);
+  assert.ok(await quotes.evaluateAll(nodes => nodes.every(q =>
+    q.clientHeight > 0 && q.clientHeight <= 2 * parseFloat(getComputedStyle(q).lineHeight) + 1 &&
+    q.scrollWidth <= q.clientWidth &&
+    [...q.closest(".event").querySelectorAll(".event-resources a")].some(a => a.href === q.cite && a.target === "_blank")
+  )), "活动摘录最多两行，原动态链接可在新标签页打开");
   await click("button[data-kind='纪念回']");
   await find(".collection-tools select").selectOption("old");
   const birthday = "#event-2026-10-24";

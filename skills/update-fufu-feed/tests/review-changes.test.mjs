@@ -35,12 +35,13 @@ function fixture(t) {
   const author = { uid: accountUid, name: "测试作者", url: `https://space.bilibili.com/${accountUid}/dynamic` };
   const item = (id, excerpt, publishedAt = "2025-01-01") =>
     ({ id, type: "dynamic", publishedAt, excerpt, url: "https://www.bilibili.com/opus/" + id });
-  const event = { date: "2025-01-01", kind: "纪念回", title: "测试活动", text: "新增回顾", links: [] };
+  const event = { date: "2025-01-01", kind: "纪念回", title: "测试活动",
+    links: [{ label: "活动回顾", href: "https://www.bilibili.com/opus/21", excerpt: "新增回顾" }] };
   const feedPath = "public/data/feed.json";
   const eventPath = "content/events/2025-01-01.json";
   git("init", "-q", "--template=");
   write(feedPath, { author, updatedAt: "2025-01-01", items: [item("11", "移除稿"), item("12", "旧稿")] });
-  write(eventPath, { ...event, text: "旧活动" });
+  write(eventPath, { ...event, links: [], text: "旧活动" });
   git("add", "--", feedPath, eventPath);
   const sha = git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit-tree", git("write-tree"), "-m", "fixture");
   git("update-ref", "HEAD", sha);

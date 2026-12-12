@@ -91,7 +91,7 @@ export async function readAlbums() {
   return albums.sort(newest);
 }
 
-const eventFields = ["date", "time", "kind", "title", "text", "image", "alt", "width", "height", "pictureHref", "pictureLabel", "links"];
+const eventFields = ["date", "time", "kind", "title", "image", "alt", "width", "height", "pictureHref", "pictureLabel", "links"];
 const nonempty = text => typeof text === "string" && !!text.trim();
 const href = url => typeof url === "string" && (/^\/(?![\\/])[^\s\\]*$/.test(url) || isPublicWorkUrl(url));
 
@@ -99,17 +99,21 @@ export async function readEvents() {
   const items = await records(folders.events, eventFields);
   const seen = new Set();
   for (const item of items) {
-    const { date, time, kind, title, text, links } = item;
+    const { date, time, kind, title, links } = item;
     if (typeof date !== "string" || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) ||
         new Date(date).toISOString().slice(0, 10) !== date || (time != null && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))) {
       throw new Error("请核对活动日期和时间 " + title);
     }
     if (seen.has(date)) throw new Error("活动日期锚点重复 " + date);
     seen.add(date);
-    if (![kind, title, text].every(nonempty) || !Array.isArray(links) || links.some(link => !nonempty(link?.label) || !href(link.href))) {
-      throw new Error("请核对活动分类、标题、简介和资料链接 " + date);
+    if (![kind, title].every(nonempty) || !Array.isArray(links) || links.some(link => !nonempty(link?.label) || !href(link.href))) {
+      throw new Error("请核对活动分类、标题和资料链接 " + date);
     }
     if (new Set(links.map(link => link.href)).size !== links.length) throw new Error("活动资料链接重复 " + date);
+    const sources = links.filter(link => link.excerpt !== undefined);
+    if (sources.length > 1 || sources.some(link => !nonempty(link.excerpt) || !/^https:\/\/www\.bilibili\.com\/opus\/\d+$/.test(link.href))) {
+      throw new Error("活动摘录只能填写一次，需为非空原句并附在对应的 B 站原动态链接上 " + date);
+    }
     if (item.image !== undefined) {
       item.pictureHref ??= links[0]?.href;
       item.pictureLabel ??= links[0]?.label;

@@ -91,11 +91,12 @@ git diff -- content/journal public/data/feed.json public/journal/index.html
 
 ## 收录一场活动
 
-在[活动目录](../content/events/)新建一个 JSON，参照[生日回](../content/events/2026-10-24.json)或[最简示例](../content/README.md)。日常投票收在手记里。
+在[活动目录](../content/events/)新建一个 JSON，参照[生日回](../content/events/2026-10-24.json)或[活动示例](../content/README.md#活动)。日常投票收在手记里。
 
 1. `date` 填活动开始的北京时间日期，`time` 可填 `HH:mm`。跨年场次按开播日归档。每个日期只能生成一个 `event-YYYY-MM-DD` 锚点。
 2. `kind` 填分类，现有「纪念回」「节日企划」。分类按钮、场数和排序由组件生成。样式见 [collections.css](../public/collections.css)。
-3. 填写 `title`、`text` 和 `links`。每条链接有 `label` 和 `href`。配图可选，提供 `image` 时要写 `alt`。缩略图尺寸默认 468 × 352，`pictureHref` 和 `pictureLabel` 默认取首条资料的链接及名称。
+3. 填写 `title` 和 `links`。每条链接有 `label` 和 `href`。可在一条 B 站原动态链接（`https://www.bilibili.com/opus/动态ID`）上填写 `excerpt`，只用芙芙本人在该动态里的连续原句，保留标点、换行和表情。无可靠原文时省略摘录，不写整理者简介或顶层 `text`。卡片最多显示两行，超出自动显示省略号，无需改动原文。
+   配图可选，提供 `image` 时要写 `alt`。缩略图尺寸默认 468 × 352，`pictureHref` 和 `pictureLabel` 默认取首条资料的链接及名称。
 4. 有信册时在 `links` 添加 `/letters/<slug>/`，也可直达 `#mail` 或 `#messages`。信册的 `main.json` 用 `event` 指回 `/events/#event-YYYY-MM-DD`。
 5. 运行 `npm run build`。核对资料和信册双向跳转，切换分类和顺序，检查场数、图片裁切、资料链接换行及浏览器后退。
 

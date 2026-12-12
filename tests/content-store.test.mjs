@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { readJournal, readEvents, readAlbums } from "../scripts/content-store.mjs";
+import { renderPage } from "../scripts/prerender.mjs";
 
 function fixture(t) {
   const temp = mkdtempDisposableSync(join(tmpdir(), "fmm-content-"));
@@ -27,7 +28,7 @@ function fixture(t) {
 
 test("扫描活动按日期排序，删除条目立即生效，拒绝重复锚点、错误链接和损坏的源文件", t => {
   const { put, scan, drop } = fixture(t);
-  const item = { date: "2026-01-01", title: "迎新", text: "新年好", kind: "节日企划", links: [] };
+  const item = { date: "2026-01-01", title: "迎新", kind: "节日企划", links: [] };
   put("events/README.md", "活动说明");
   put("events/a.json", item);
   put("events/b.json", { ...item, date: "2026-05-01" });
@@ -40,6 +41,27 @@ test("扫描活动按日期排序，删除条目立即生效，拒绝重复锚�
   assert.throws(() => scan("readEvents"), /资料链接/);
   put("events/c.json", "{");
   assert.throws(() => scan("readEvents"), /c\.json/);
+});
+
+test("活动可无摘录，引用时原句与动态链接绑定，拒绝旧简介和多个来源", t => {
+  const { put, scan } = fixture(t);
+  const event = { date: "2026-01-01", title: "迎新", kind: "节日企划" };
+  const source = { label: "新年动态", href: "https://www.bilibili.com/opus/100", excerpt: "你好，新年！\n" + "晚安".repeat(90) };
+  const album = { label: "新年祝福", href: "/letters/new-year-2026/" };
+  const save = links => put("events/one.json", { ...event, links });
+  save([album]);
+  assert.doesNotMatch(renderPage("/events/", scan("readEvents")), /<blockquote/);
+  save([album, source]);
+  const page = renderPage("/events/", scan("readEvents"));
+  assert.ok(page.includes(`<blockquote cite="${source.href}">${source.excerpt}</blockquote>`));
+  assert.ok(page.includes(`href="${source.href}"`));
+  for (const links of [[{ ...source, excerpt: " " }], [{ ...source, excerpt: 123 }],
+    [{ ...album, excerpt: "非动态" }], [source, { ...source, href: source.href + "1" }]]) {
+    save(links);
+    assert.throws(() => scan("readEvents"), /活动摘录/);
+  }
+  put("events/one.json", { ...event, text: "旧简介", links: [] });
+  assert.throws(() => scan("readEvents"), /未识别的字段 text/);
 });
 
 test("信册从目录名生成网址，分组按文件名排列，缺少封面或分组拼错时定位到文件", t => {

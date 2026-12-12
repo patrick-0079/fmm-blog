@@ -101,7 +101,19 @@
 .event-kind { color: var(--green); font-size: 12px; font-weight: 600; letter-spacing: .1em; }
 .event[data-kind="节日企划"] .event-kind { color: #995b52; }
 .event h2 { font: 700 clamp(23px, 2vw, 29px)/1.38 var(--serif); margin: 5px 0 8px; }
-.event-copy p { color: #695f51; line-height: 1.9; font-size: 14px; }
+.event-copy blockquote {
+  margin: 0;
+  color: #695f51;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
 .event-resources { display: flex; gap: 7px 18px; flex-wrap: wrap; margin-top: 14px; }
 .event-resources a, .wish a, .open-note {
   display: inline-flex;
@@ -251,7 +263,7 @@ html:has(#reader[open]) { overflow: hidden; }
   .event-art { margin: 19px 18px 0; transform: rotate(-.7deg); }
   .event-picture { aspect-ratio: 2.05; }
   .event-copy { padding: 17px 18px 20px; }
-  .event-copy p { line-height: 1.8; }
+  .event-copy blockquote { line-height: 1.8; }
   .event h2 { margin: 4px 0 7px; }
   .event-resources { gap: 9px 15px; }
   .mail-grid { grid-template-columns: minmax(0, 1fr); gap: 17px; }
