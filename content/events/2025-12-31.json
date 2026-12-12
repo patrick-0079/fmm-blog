@@ -1,0 +1,31 @@
+{
+  "date": "2025-12-31",
+  "time": "22:00",
+  "kind": "纪念回",
+  "title": "跨年满月回 · 与你共赴新岁",
+  "text": "开播满一个月，正好碰上跨年。节目单上排着读棉花糖、聊新年计划，芙芙还准备了一封信，留到最后念给大家听。",
+  "image": "https://i1.hdslb.com/bfs/new_dyn/0714a3155c69a1897a699721902651133546844953054084.jpg@468w_614h_1c.webp",
+  "alt": "芙芙的跨年满月回海报，印着十二月三十一日的日期",
+  "width": 468,
+  "height": 352,
+  "pictureHref": "https://www.bilibili.com/opus/1151829852813262852",
+  "pictureLabel": "满月回节目单",
+  "links": [
+    {
+      "label": "满月回节目单",
+      "href": "https://www.bilibili.com/opus/1151829852813262852"
+    },
+    {
+      "label": "满月当天的手记",
+      "href": "https://www.bilibili.com/opus/1152280631084843033"
+    },
+    {
+      "label": "新年问候",
+      "href": "https://www.bilibili.com/opus/1152597831602667526"
+    },
+    {
+      "label": "芙妮宝祝福",
+      "href": "/letters/new-year-2026/"
+    }
+  ]
+}

@@ -1,14 +1,18 @@
-[data-pet-restore]:not([hidden]) {
-  display: block;
-  width: fit-content;
-  margin: 18px auto 24px;
-  padding: 9px 16px;
-  font: 14px "Microsoft YaHei", "PingFang SC", sans-serif;
-  color: #526246;
-  background: #f4f5e9;
-  border: 1px solid #b7bca3;
-  border-radius: 7px;
-  cursor: pointer;
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  white-space: nowrap;
 }
-[data-pet-restore]:hover { background: #e9ecdf; }
+.footer-actions > * { padding: 10px 0; }
+[data-pet-restore] {
+  font: inherit;
+  color: var(--green);
+  background: none;
+  border: 0;
+}
+[data-pet-restore]:hover { color: #985957; }
 [data-pet-restore]:focus-visible { outline: 3px solid #8e534e; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .footer-inner { padding-block: 20px 9px; flex-direction: column; gap: 5px; }
+}

@@ -3,8 +3,10 @@
 import { readdir } from "node:fs/promises";
 import { buffer } from "node:stream/consumers";
 import { isPublicWorkUrl } from "../../../scripts/work-url.mjs";
+import { isGuestbookImageName } from "../../../scripts/guestbook-media.mjs";
 
-const folder = "content/inbox/everyday/";
+const folder = "content/guestbook/";
+const filename = "main.json";
 const github = "https://github.com/patrick-0079/fmm-blog/new/main";
 
 // 只有我们自己写的固定提示可以回传。JSON 和 URL 解析器的原始报错可能含有私密内容。
@@ -30,45 +32,52 @@ function checkDate(date, warnings) {
   return date;
 }
 
-async function chooseFilename(nickname, date, warnings) {
-  // 只处理文件名，原署名保持不变。白名单去掉路径分隔符、点号和系统禁用字符，
-  // 按 Unicode 码点截短，避免截断汉字。Windows 的设备名即使加上 .txt 也不能使用。
+async function chooseFolderName(nickname, date, warnings) {
+  // 只处理目录名，原署名保持不变。按 Unicode 码点截短，保证汉字或表情不会截成半个字符。
   const safe = nickname.normalize("NFKC").replace(/[^\p{L}\p{N}_-]+/gu, "-");
   let stem = Array.from(safe).slice(0, 24).join("").replace(/^-+|-+$/g, "");
   if (!stem || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(stem)) stem = "留言";
-  if (stem !== nickname) warnings.push("已调整文件名，正文第一行仍使用原昵称。");
+  if (stem !== nickname) warnings.push("已调整目录名，留言署名仍使用原昵称。");
 
-  // 以脚本所在仓库为准，不依赖调用时的工作目录。第一份投稿前可能还没有 everyday 目录。
-  // 只读文件名，不读取他人的投稿。按不区分大小写的文件系统检查，避免覆盖旧稿。
+  // 默认把日期写进目录名，减少不同日期的独立投稿撞名。日期和署名以 main.json 内容为准。
+  const dated = stem + "-" + date.replaceAll("-", "");
+  // 以脚本所在仓库为准，不依赖调用时的工作目录。Git 不保留空目录。
+  // 只读取已有目录名，不读取他人的投稿。检查时兼容不区分大小写的文件系统。
   const dir = new URL("../../../" + folder, import.meta.url);
   const names = await readdir(dir).catch(error => {
     if (error.code === "ENOENT") return [];
     throw new DraftError("无法核对本地投稿目录，请检查目录和读取权限。");
   });
   const taken = new Set(names.map(name => name.normalize("NFC").toLowerCase()));
-  if (!taken.has(stem.toLowerCase() + ".txt")) return stem + ".txt";
-  warnings.push("本地已有同名文件，已在文件名后加上日期，必要时再加序号。");
-  const dated = stem + "-" + date.replaceAll("-", "");
-  let candidate = dated + ".txt";
-  for (let i = 2; taken.has(candidate.toLowerCase()); i++) candidate = dated + "-" + i + ".txt";
+  let candidate = dated;
+  if (!taken.has(candidate.toLowerCase())) return candidate;
+  warnings.push("本地已有同名目录，已在目录名后加上序号。");
+  for (let i = 2; taken.has(candidate.toLowerCase()); i++) candidate = dated + "-" + i;
   return candidate;
 }
 
 async function prepare(input) {
   if (!input || typeof input !== "object" || Array.isArray(input) ||
-      Object.keys(input).some(key => !["nickname", "date", "text", "work"].includes(key)) ||
-      Object.values(input).some(value => typeof value !== "string" || !value.isWellFormed())) {
-    throw new DraftError("请提供一个 JSON 对象，只用 nickname、date、text、work 四个字符串字段。");
+      Object.entries(input).some(([key, value]) => key !== "images" &&
+        (!["nickname", "date", "text", "work"].includes(key) || typeof value !== "string" || !value.isWellFormed()))) {
+    throw new DraftError("请提供一份草稿，昵称、日期、文字和作品网址使用字符串。");
   }
   const warnings = ["即使投稿未合并，账号、稿件和提交记录也会公开，请人工核对隐私、署名和公开授权。"];
-  const { nickname = "", text = "", work = "" } = input;
+  const { nickname = "", text = "", work = "", images = [] } = input;
+  // 图片列表供助手指导网页上传，实际附件与 main.json 一起提交。列表本身不写入入口文件。
+  if (!Array.isArray(images) || !images.every(isGuestbookImageName)) {
+    throw new DraftError("images 请填写 PNG、JPEG、WebP 或 GIF 的文件名列表。");
+  }
+  if (new Set(images.map(name => name.normalize("NFC").toLowerCase())).size !== images.length) {
+    throw new DraftError("同一份留言的图片文件名需要各不相同。");
+  }
   if (!nickname.trim() || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(nickname)) {
     throw new DraftError("请填写非空的单行公开昵称。");
   }
   const author = nickname.trim();
   const date = checkDate(input.date, warnings);
 
-  // 和收稿器一样跳过尾部空行，忽略末行两端的空白和协议大小写。
+  // 投稿人可以在草稿末行附作品地址，助手会把它放进 JSON 的 work 字段。
   // 独占末行的 HTTP 也会被识别成作品，必须按作品网址校验。
   // 已有末行作品时不再追加第二个，以免第一个链接悄悄变成正文。
   const lines = text.trimEnd().split(/\r\n?|\n/);
@@ -82,7 +91,7 @@ async function prepare(input) {
   // 去掉正文外缘空白，保留段落之间的空行、行内缩进、标点和普通行内网址。
   const body = lines.join("\n").trim();
   if (workLine.test(body.split("\n").at(-1).trim())) throw new DraftError("请确认要展示哪一个作品链接。");
-  if (!body && !link) throw new DraftError("请写一段留言或附上作品网址。");
+  if (!body && !link && !images.length) throw new DraftError("请写一段留言，或附上图片或作品网址。");
   if (link) {
     // 检查作品地址，原稿仍保留中文路径、查询参数和片段的写法。
     if (!isPublicWorkUrl(link)) {
@@ -91,12 +100,18 @@ async function prepare(input) {
     warnings.push("未访问作品，请人工确认无需登录即可查看，网址中没有私密参数。");
   }
 
-  const filename = await chooseFilename(author, date, warnings);
-  const path = folder + filename;
+  const name = await chooseFolderName(author, date, warnings);
+  const directory = folder + name;
+  const path = directory + "/" + filename;
+  const entry = { author, date };
+  if (body) entry.text = body;
+  if (link) entry.work = link;
+  // 委托 JSON.stringify 处理引号、反斜杠和换行，投稿人可以原样复制整份文件。
+  const content = JSON.stringify(entry, null, 2) + "\n";
   // 链接只预填文件路径，正文和作品网址不能出现在浏览器历史或网址参数里。
-  const url = github + "?filename=" + folder + encodeURIComponent(filename);
+  const url = github + "?filename=" + folder + encodeURIComponent(name) + "/" + filename;
   return {
-    filename, path, content: [author, date, body, link].filter(Boolean).join("\n"), url,
+    filename, directory, path, content, images, url,
     title: "日常留言板投稿 · " + author,
     description: "请把这份留言放在日常留言板，谢谢！",
     warnings,

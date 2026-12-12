@@ -8,15 +8,39 @@
 
 | 要做的事 | 编辑位置 | 展示位置 |
 | --- | --- | --- |
-| 投稿一句日常问候 | `content/inbox/everyday/昵称.txt` | 来信首页的日常留言板 |
+| 投稿日常问候或图片 | `content/guestbook/昵称-日期/main.json`，可附同目录的 `message.md` 和图片 | 来信首页的日常留言板 |
 | 给某次活动投稿 | `content/inbox/<slug>/昵称.txt` | 该信册的留言祝福 |
-| 整理日常的公开评论 | [content/guestbook.json](../content/guestbook.json) | 日常留言板，与投稿合并排列 |
-| 新建信册、整理活动评论、收录署名信或星语 | [content/letters.json](../content/letters.json) | 信册封面及 `/letters/<slug>/` |
-| 改来信页公共导航、页脚、元信息 | [public/letters/index.html](../public/letters/index.html) 和生成脚本中的模板替换逻辑 | 来信首页及由它派生的详情页 |
+| 新建信册、整理活动评论、收录署名信或星语 | [信册目录](../content/letters/) | 信册封面及 `/letters/<slug>/` |
+| 改公共导航、页脚、元信息 | [App.jsx](../src/App.jsx)、[meta.json](../src/meta.json) | 来信首页及每册详情 |
 
-**长信投到活动目录也会进入留言区。** 只有信册数据里的 `letters` 和 `stars` 会进入拆信阅读器。脚本每次都从源文件重新合并，投稿会保留在原目录，无需把同一内容再抄进 JSON。
+**长信投到活动目录也会进入留言区。** 信册数据里的 `letters` 和 `stars` 用于拆信阅读器。脚本每次从源文件生成页面，活动投稿可直接保留在原目录。
 
-## 审核一份投稿
+## 审核日常留言
+
+日常留言板只收芙妮宝主动提交的稿件。保留活动信册中的祝福，勿摘录动态或评论填充日常区。没有投稿时显示等信小狐狸，生成首条投稿后自动切换为留言。
+
+确认 PR 只在 `content/guestbook/` 增加或更新投稿人自己的子文件夹。每条留言需要一个 `main.json`，同目录可放 `message.md` 和投稿人的图片。可从[投稿说明](../content/inbox/README.md#日常留言)复制样式。
+
+| 字段 | 填写规则 |
+| --- | --- |
+| `author` | 单行公开昵称 |
+| `date` | `YYYY-MM-DD`，填北京时间今天或更早 |
+| `text` | 可填 Markdown 正文，用 `\n` 换行。使用 `message.md` 或只分享图片、链接时可以省略 |
+| `work` | 可选，一个公开的 HTTPS 作品链接。页面显示「查看作品」 |
+| `occasion` | 可选，留言的来源短标签。省略时显示「芙妮宝投稿」 |
+| `url` | 可选，可附投稿人自己发布的原动态。空字符串和 `null` 也视作省略。同时有 `url` 和 `work` 时优先显示「原动态」 |
+
+正文、图片和链接至少提供一项。日常留言按日期倒序，同日按子文件夹名排序。前三条直接显示，其余进入「往期留言」。每页六条，超过一页才启用翻页按钮。关闭脚本时展开即可阅读全部往期留言。长文或超过两幅图的投稿可点开阅读。「我也想留言」内有技能介绍和可复制的 `main.json` 示例，改格式后同步核对[投稿说明](../content/inbox/README.md)和[留言技能](../skills/submit-fufu-message/SKILL.md)。
+
+### 正文与附件
+
+- 正文写在 `text` 或 `message.md` 的一处。支持标题、段落、粗体、斜体、引用、列表、代码、链接和图片。HTML 片段按原文字面显示。
+- 图片支持 PNG、JPEG、WebP 或 GIF。发布前校验扩展名、文件头和大小，单张上限 25 MiB，对应 [Cloudflare 静态资源限制](https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits)。
+- 用 `![图片描述](drawing.webp)` 可以把同目录的图放进正文。正文也可引用公开 HTTPS 的图片和网址。未在正文中引用的本地图会列在正文后面。带空格的本地文件名可用 `![图片描述](<我的 画.webp>)`。
+- 构建把上传的图片复制到 `public/guestbook-media/`，并清理已撤掉的生成副本。该目录由构建生成，源图和 `main.json` 留在投稿文件夹，提交 PR 时带上这份源文件夹即可。
+- 审核时核对署名、图片使用授权及公开范围，在预览里检查排版、实际图片和链接。如果旧 PR 还使用单个 JSON 文件，将其移入自己的子文件夹并改名为 `main.json`。旧文本稿可按[日常留言说明](../content/inbox/README.md#日常留言)转换。
+
+## 审核活动投稿
 
 以 `content/inbox/first-anniversary/小树-20261212.txt` 为例，以下为虚构格式示例。作品链接可省略。
 
@@ -28,7 +52,7 @@
 https://example.org/my-drawing
 ```
 
-1. 核对目录和文件名。除投稿目录根部的 `README.md` 外，只接受普通的 `.txt` 文件，扩展名大小写均可。要求恰好一层目录，日常用 `everyday`，活动用已登记的 `slug`。文件重名时可以加日期，署名取自第一行。
+1. 核对目录和文件名。除投稿目录根部的 `README.md` 外，只接受普通的 `.txt` 文件，扩展名大小写均可。文件放在已登记的 `slug` 目录下。文件重名时可以加日期，署名取自第一行。
 2. 文件必须是有效的 UTF-8。检查第一行公开署名、第二行有效的 `YYYY-MM-DD` 日期，日期不能晚于北京时间今天。其余行是纯文本。最后一行单独填写的公开 HTTPS 地址会被提取为「查看作品」。单独的 HTTP 地址会报错。允许只附作品，正文和作品不能同时为空。
 3. 确认投稿人有权公开内容，检查真实姓名、联系方式、私密链接和作品地址。末尾只能独立附一个作品网址。[留言助手](../skills/submit-fufu-message/SKILL.md)和生成器共用[网址检查](../scripts/work-url.mjs)，会拒绝带登录凭据、反斜杠或可识别为本机及内网的作品地址。检查不访问链接，实际访问权限、归属和私密参数仍需人工核对。公开 PR 的文件、账号及讨论本身也会公开。
 4. 核对预览中的段落和署名。脚本会加上「芙妮宝投稿」标签。正文中的 HTML 会以文本显示，普通行内网址不会自动转为作品按钮。
@@ -37,64 +61,66 @@ https://example.org/my-drawing
 
 ## 整理 JSON 数据
 
-两个文件的顶层都是数组。下面示例是可加入 `letters.json` 数组的单个对象，演示三个分组，实际只需保留有内容的组。
+在 `content/letters/` 为每册建一个子目录，名称即 `slug`。先建 `main.json` 描述封面，再把每封信、星语、祝福作为独立 JSON 放进相应子目录。详见[目录和示例](../content/README.md)。
+
+例如 `content/letters/winter-example/main.json` 可以这样写。
 
 ```json
 {
-  "slug": "winter-example",
   "date": "2026-12-12",
   "title": "冬日歌会（示例）",
   "image": "/images/events-stage.webp",
   "tone": "sage",
-  "letterLabel": "歌会来信",
-  "letters": [
-    {
-      "id": "winter-example-tree",
-      "author": "小树",
-      "text": "谢谢今晚的歌。回家的路上，我也跟着哼了起来。",
-      "excerpt": "谢谢今晚的歌。"
-    }
-  ],
-  "stars": [
-    { "id": "winter-example-star", "author": "小禾", "text": "晚安，明天见。" }
-  ],
-  "messages": [
-    { "author": "小叶", "date": "2026-12-12", "occasion": "歌会散场", "text": "今晚辛苦了！" }
-  ]
+  "letterLabel": "歌会来信"
 }
 ```
 
+在 `mail/01-tree.json` 放一封信。
+
+```json
+{
+  "id": "winter-example-tree",
+  "author": "小树",
+  "text": "谢谢今晚的歌。回家的路上，我也跟着哼了起来。",
+  "excerpt": "谢谢今晚的歌。"
+}
+```
+
+星语放入 `stars/`，格式同来信。祝福放入 `messages/`，写法见下方的活动祝福。未使用的分组可以省略。
+
 ### 信册与活动的关联
 
-- `slug` 同时决定投稿目录和详情路径。脚本要求全站信册间唯一，并匹配 `^[a-z0-9-]+$`。日常目录名 `everyday` 是保留字，不能用作信册路径。
-- `date` 写活动日期，格式为 `YYYY-MM-DD`。年份筛选取前四位。信册架保留数组顺序，按活动从新到旧插入。合并投稿后每本信册至少要有一条内容。
+- 信册文件夹名 `slug` 同时决定投稿目录和详情路径。脚本要求全站信册间唯一，并匹配 `^[a-z0-9-]+$`。`everyday` 仍为保留名称。
+- `date` 写活动日期，格式为 `YYYY-MM-DD`。年份筛选取前四位。信册架按活动日期从新到旧排列。合并投稿后每本信册至少有一条内容。
 - `title` 是标题，`image` 是缩略图地址，`tone` 可选用 [collections.css](../public/collections.css) 里的 `rose`、`peach`、`cream`、`sage` 或 `lilac`。可选的 `letterLabel` 会替换默认组名「来信」。
 - 可选的 `event` 生成「活动资料」链接，例如现有周年信册指向 `/events/#event-2026-12-01`。在[活动纪事](../public/events/index.html)核对目标元素的 `id`，需要从活动返回信册时手动添加 `/letters/<slug>/` 链接。
 
 ### 署名信与星语
 
-`letters` 和 `stars` 都按数组顺序展示。每项填写页面内唯一的 `id`、公开署名 `author` 和原文 `text`。可选的 `excerpt` 必须是原文中的连续片段，标点和换行也应一致，省略时使用全文。可选的 `seal` 为火漆印图片地址，省略时显示星形符号。`stock`、`ink` 分别指定纸色与装饰文字颜色，默认值为 `#f6f5fa` 和 `#555575`。
+`mail/` 和 `stars/` 都按文件名顺序展示。每项填写页面内唯一的 `id`、公开署名 `author` 和原文 `text`。可选的 `excerpt` 必须是原文中的连续片段，标点和换行也应一致，省略时使用全文。可选的 `seal` 为火漆印图片地址，省略时显示星形符号。`stock`、`ink` 分别指定纸色与装饰文字颜色，默认值为 `#f6f5fa` 和 `#555575`。
 
 只有部分原信可以公开时，`text` 只放可以展示的段落，并标记 `abridged: true`。这与卡片的 `excerpt` 用途不同，拆信后会展示整个 `text`。检查生成后的卡片是否含 `data-abridged`，阅读器据此在标题中标明「节选」。不要把需要保密的原文放进源文件。
 
-脚本专门为 `first-anniversary` 的来信、星语添加《芙芙的晚安小屋》来源说明。其他信册如需类似说明，检查生成脚本的 `section()`。
+[Letters.jsx](../src/Letters.jsx) 为一周年信册注明《芙芙的晚安小屋》来源。其他信册可在 `main.json` 的 `sourceNote` 写转录说明。
 
-### 日常留言与活动祝福
+[生日回](../content/letters/birthday-2026/)按直播信箱中的时间排列。20 段原稿收为 18 封，第一封的后两段在 `continuations` 数组中。带标题的信件及续信均填写 `title`、北京时间 `sentAt` 和原文 `text`。三封匿名信按原顺序分别保留，署名「不愿透露姓名的芙妮宝」。画面里的 □ 原样保留，无法辨清的装饰符号以〔符号不清〕标出。
 
-`guestbook.json` 中的每项与活动的 `messages` 共用一套字段。
+### 活动祝福
+
+每册的 `messages` 记录公开祝福。
 
 | 字段 | 填写和展示规则 |
 | --- | --- |
 | `author`、`date`、`occasion` | 公开署名、留言日期、来源或场合短标签 |
-| `text` | 正文字符串。只有作品时仍需填空字符串。长度超过 80 个 UTF-16 代码单元或超过 3 行时折叠，预览截取前 28 个 Unicode 码点 |
+| `text` | 正文字符串。只有作品时填空字符串 |
 | `url`、`work` | 收录 B 站评论时填 `url` 指向原动态。作品用 `work`。两者都有时优先显示「原动态」 |
 
-日常留言按日期倒序，前三条直接显示，其余进入「往期留言」。某本信册的活动祝福如果全部带 `url`，按原顺序显示为「动态祝福」。只要有一条缺少 `url`，整组就按日期倒序并改名为「留言祝福」。
+某本信册的活动祝福如果全部带 `url`，按原顺序显示为「动态祝福」。只要有一条缺少 `url`，整组就按日期倒序并改名为「留言祝福」。日常留言和活动祝福的正文超过 80 个 UTF-16 代码单元或超过 3 行时会折叠，预览截取前 28 个 Unicode 码点。
 
 ### 生成器会检查什么
 
 - 信册与留言日期必须是有效的 `YYYY-MM-DD`，不能晚于北京时间今天。
-- 同册信件和星语共用一组 ID。不得留空、重复、含空白或占用 `mail`、`stars`、`messages`、`collection`、`reader`、`top`、`shuffle`、`reader-title`。
+- 同册信件和星语共用一组 ID。不得留空、重复、含空白或占用 `main`、`mail`、`stars`、`messages`、`collection`、`reader`、`top`、`shuffle`、`reader-title`。
 - `tone` 使用小写英文字母，样式是否已定义需人工核对。`stock`、`ink` 如有值应为 `#` 加六位十六进制数。
 - 图片、资料和来源地址使用站内根路径或公开 HTTPS 地址，不带账号、密码、空白或反斜杠。应另行核对实际来源和公开范围。
 
@@ -107,16 +133,17 @@ node scripts/render-letters.mjs
 npx wrangler dev
 ```
 
-脚本读取来信首页，以它为模板写出每个 `public/letters/<slug>/index.html`，再替换首页中 `<!-- board:start -->` 至 `<!-- board:end -->` 和 `<!-- albums:start -->` 至 `<!-- albums:end -->` 两个区块。修改卡片结构、投稿入口、阅读器时应编辑脚本。修改外层模板后也要重新生成所有信册。
+生成器读取源目录，生成 `public/data/letters.json`、来信首页和 `public/letters/<slug>/index.html`。投稿入口与留言板在 [Guestbook.jsx](../src/Guestbook.jsx)，投稿示例在 [DailyInstructions.jsx](../src/DailyInstructions.jsx)。调整组件后运行 `npm run build` 更新浏览器程序和静态页面。
 
 | 预览路径 | 检查项目 |
 | --- | --- |
-| `/letters/` | 核对留言条数、排序、展开长文、作品链接和投稿目录。留言超过三条时展开往期留言 |
-| `/letters/#albums` | 核对封面、分组计数和顺序。存在两个以上不同年份时，[albums.js](../public/letters/albums.js) 显示年份筛选，返回页面后重新应用筛选 |
-| `/letters/first-anniversary/#stars` | 检查 `#mail`、`#stars`、`#messages` 切换。[letters.js](../public/letters/letters.js) 会按分组或卡片锚点选择所在组。点卡片后在组内循环翻阅，随机拆信则覆盖全册来信和星语，可用关闭按钮、Esc 或点击弹窗外部退出 |
-| `/letters/birthday-2026/` | 只有祝福时没有随机拆信和阅读器。检查「活动资料」、返回全部信册和投稿入口 |
+| `/letters/` | 核对留言条数、排序、展开长文、作品链接和投稿目录。留言超过三条时展开往期留言，超过九条时检查上一页、下一页和末页 |
+| `/letters/#albums` | 核对封面、分组计数和顺序。两个以上年份时可筛选，返回页面后重新应用筛选 |
+| `/letters/first-anniversary/#stars` | 检查 `#mail`、`#stars`、`#messages` 和直接访问某封信的锚点。点卡片后组内循环，随机拆信覆盖全册来信和星语，可点击关闭、按 Esc 或点弹窗外部退出 |
+| `/letters/birthday-2026/` | 分别直达 `#mail` 和 `#messages`。核对信件标题、时间、续信、匿名署名和「活动资料」 |
+| `/letters/5000/` | 只有祝福时没有随机拆信和阅读器，保留全部信册与投稿入口 |
 
-桌面和窄屏都检查长署名、换行与滚动。禁用 JavaScript 后，各组应可直接阅读，来信和星语仍可用原生 `<details>` 展开。核对每本信册的标题、描述和 canonical 地址，最后将修改的源文件及生成的 HTML 一并纳入发布版本。
+桌面和窄屏都检查长署名、换行与滚动。信册目录、活动资料和本地配图在当前页打开。GitHub 投稿、B 站原文和站外配图在新标签页打开，关闭后原页应保留展开状态。禁用 JavaScript 后，各组应可直接阅读，来信和星语仍可用原生 `<details>` 展开。核对每本信册的标题、描述和 canonical 地址，最后将修改的源文件及生成的 HTML 一并纳入发布版本。
 
 ### 改名或撤下整本信册
 
@@ -128,8 +155,8 @@ npx wrangler dev
 
 | 现象 | 处理 |
 | --- | --- |
-| 来信首页需要完整且唯一的留言板和信册模板 | 检查两对注释及 `<header class="collection-cover">` 到 `</main>` 的匹配。脚本依赖标签写法和缩进，改模板时同步更新正则及元信息替换字符串 |
-| 投稿目录或格式报错 | 检查目录层级、`slug`、扩展名和 UTF-8 编码。清查投稿目录中意外保存的附件、临时文件或快捷方式 |
+| 未找到生成区 | 对照 [prerender.mjs](../scripts/prerender.mjs) 和 React 组件检查留言板及信册区块的结构 |
+| 投稿目录或格式报错 | 日常留言检查子目录内的 `main.json`、正文、图片文件名和 UTF-8 编码。活动投稿核对 `slug`、扩展名和目录层级 |
 | 摘句与原信不符 | 按报错中的 `id` 查原文，重新截取连续片段或省略 `excerpt` |
 | 旧信册缺少生成标记或有手动修改 | 先对照旧页面与源数据，保留需迁移的变更，核实旧页面归属和撤下范围。不要手工伪造摘要 |
 | 报错后页面内容不一致 | 生成会分批写入各文件。修复输入后完整重跑，核对首页和所有受影响的详情页 |

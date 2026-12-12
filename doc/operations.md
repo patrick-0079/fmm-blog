@@ -7,42 +7,44 @@
 ## 准备环境
 
 - 使用 Node.js 24.4 或更新版本及随附的 npm。手记入口使用 `import.meta.main`，测试还会调用 `mkdtempDisposableSync` 创建隔离目录。本地验证使用 Node.js 24.22.0、npm 11.19.1、Wrangler 4.173.1，仓库未锁定这些版本。
-- 生成器只用 Node.js 内置模块。仓库没有 `package.json`，无需执行 `npm install`。`npx` 首次获取 Wrangler 时可能需要网络。只预览已有页面也可以使用 Python 3。
+- 首次执行 `npm ci` 安装锁文件指定的 React、esbuild 和浏览器测试依赖。构建需要 devDependencies 中的 esbuild。`.node-version` 选择 Node 24。`npx` 首次获取 Wrangler 时可能需要网络。
 - 不需要 B 站 Cookie。不要把登录信息放进数据、脚本或前端文件。[.gitignore](../.gitignore) 已忽略 `node_modules/`、`.wrangler/`、`.env*`、`.dev.vars*` 和根目录下的 `references/`。
 
 ```sh
 node --version
 npm --version
+npm ci
 npx wrangler --version
 git status --short --branch
 ```
 
 ## 生成与检查
 
-先检查当前未提交内容。运行脚本会直接写入静态页面。若需要比对已有手改，可复制 `public/`、`scripts/`、`content/` 和 `wrangler.jsonc` 到同一临时目录，在那里验证并比较输出。
+先检查当前未提交内容。构建会重写 HTML 和 `public/data/` 中的汇总文件。需要比对时，复制 `content/`、`src/`、`scripts/`、`public/`、`package.json`、`package-lock.json`、`.node-version` 和 `wrangler.jsonc` 到独立目录，安装依赖后比较结果。
 
 ```sh
-node scripts/render-feed.mjs
-node scripts/render-letters.mjs
+npm run build
+node skills/update-fufu-feed/scripts/verify-page.mjs
 git diff --check
-git diff -- public/index.html public/letters/
+git diff -- public/index.html public/journal/index.html public/letters/
 git status --short --untracked-files=all
 ```
 
-第一条报告手记篇数，第二条报告日常留言数和信册数。按改动选择其中一条或两条。信册被移除或改名时，先看[旧详情页的撤下规则](letters.md)，核对生成器报告的文件。新增文件看 `git status`，未跟踪文件的正文不会出现在普通 `git diff` 中。对同一组输入连续生成两次，页面内容应保持一致。即使内容相同，来信脚本也会重写各册详情页，比较内容或哈希即可。
+构建报告手记、日常留言、信册和活动数量。信册被移除或改名时，先看[旧详情页的撤下规则](letters.md)。新增文件看 `git status`。对同一组输入连续生成两次，页面内容应保持一致。验证脚本会核对手记源文件、汇总数据与页面。
 
 在仓库根目录执行以下命令，运行站点和两个技能的全部离线测试。涉及写入的用例使用临时目录，链接测试使用模拟响应，不会修改真实投稿、发送 PR 或发布网站。
 
 ```sh
 node --test
+npm run test:browser
 ```
 
-[生成器测试](../tests/render.test.mjs)覆盖原文、作品链接、日期、纪念视频、信册改名与撤回。[交互测试](../tests/interactions.test.mjs)检查花笺和筛选状态，实际绘图、下载和布局仍需浏览器验收。[留言助手测试](../skills/submit-fufu-message/tests/)会把稿件交给真实生成器，[动态助手测试](../skills/update-fufu-feed/tests/)覆盖选稿、更新、链接和首页一致性。
+[目录扫描测试](../tests/content-store.test.mjs)和[生成器测试](../tests/render.test.mjs)覆盖原文、链接、日期、稿件限制、信册改名与撤回。[交互测试](../tests/interactions.test.mjs)检查路由、导航、动画、花笺和筛选。[浏览器测试](../scripts/check-browser.mjs)在独立端口运行，默认使用 Microsoft Edge，也可通过 `BROWSER_PATH` 指定 Chromium。测试会拦截远程请求，逐封核对生日来信的标题、时间与正文，另测历史记录和无脚本阅读。[留言助手测试](../skills/submit-fufu-message/tests/)和[动态助手测试](../skills/update-fufu-feed/tests/)分别验证投稿、选稿、写入和页面一致性。
 
 下列 PowerShell 命令检查站点、技能与测试脚本的语法。它不会执行页面逻辑。
 
 ```powershell
-Get-ChildItem -Path public,scripts,skills,tests -Recurse -File -Include *.js,*.mjs | ForEach-Object {
+Get-ChildItem -Path src,public,scripts,skills,tests -Recurse -File -Include *.js,*.mjs | ForEach-Object {
     node --check $_.FullName
     if ($LASTEXITCODE -ne 0) { throw "语法检查失败 $($_.FullName)" }
 }
@@ -56,7 +58,7 @@ Get-ChildItem -Path public,scripts,skills,tests -Recurse -File -Include *.js,*.m
 npx wrangler dev --local --ip 127.0.0.1 --port 8787
 ```
 
-打开[本地站点](http://127.0.0.1:8787/)。启动日志的 `[custom build]` 区域应显示两套生成结果。开发服务监听 `scripts/`、`content/` 和 `public/data/`。修改来信首页的手写模板后，要另行运行 `node scripts/render-letters.mjs` 更新详情页。
+打开[本地站点](http://127.0.0.1:8787/)。Wrangler 的自定义构建运行 `npm run build`，监听 `scripts/`、`src/` 和 `content/`。也可运行 `npm run dev`，默认只在本机 4173 端口提供预览。
 
 使用下列命令可在 [8000 端口](http://127.0.0.1:8000/) 直接查看磁盘上的页面。Python 只提供文件服务，修改数据后须手动生成 HTML，Cloudflare 路由配置仍需用 Wrangler 检查。
 
@@ -64,7 +66,7 @@ npx wrangler dev --local --ip 127.0.0.1 --port 8787
 python -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-在另一个 PowerShell 终端从仓库根目录运行下列检查。它遍历现有 HTML，按目录地址访问并核对页面标题。新增信册后请再对照 `content/letters.json` 检查是否漏生成或遗留了旧目录。
+在另一个 PowerShell 终端运行下列检查，按目录地址访问并核对页面标题。新增信册后同时检查 `content/letters/` 中的目录名与生成结果。
 
 ```powershell
 $base = 'http://127.0.0.1:8787'
@@ -86,12 +88,12 @@ Get-ChildItem -LiteralPath $root -Recurse -Filter index.html -File | ForEach-Obj
 
 | 入口 | 操作和通过条件 |
 | --- | --- |
-| `/#entries` | 核对最新条目、整理日期、类型和月份联动。切换时间顺序，翻看更多，确认数量与焦点正确 |
-| `/notes/521/` | 从卷首入口进入，核对引用、来源、返回选读和来信链接 |
-| `/events/` | 切换分类和顺序，检查场数。进入关联信册再返回，确认定位到同一场活动 |
-| `/letters/` | 核对投稿目录和年份筛选。查看含信件和仅含祝福的两类信册，检查分组、长文、翻信及关闭操作 |
-| `/anniversary/` | 检查横竖海报、活动和信册入口。输入中文、表情和长文本，切换信纸，打开下载的 1200 × 800 PNG |
-| 多页面 | 拖动、隐藏、唤回桌宠，换页并切换紧凑布局。禁用 JavaScript 后确认手记、活动和信件正文仍可读 |
+| `/` | 检查花纹封面、B 站配图和加载失败的备用图案、滚动时的手记、票根、开信效果。暂停后检查三个入口，再用系统减少动态效果和禁用脚本的浏览器查看静态页面 |
+| `/journal/#entries` | 验证旧书签 `/#entries`，核对最新条目、整理日期、类型和月份联动。切换时间顺序，翻看更多，确认数量与焦点正确。打开动态预览，核对原句、配图、已结束的投票结果和原文按钮，关闭后仍可继续阅读 |
+| `/events/` | 切换纪念回、节日企划和顺序，检查场数。在当前页进入关联信册，后退时确认筛选和位置保留 |
+| `/letters/` | 无日常投稿时显示等信小狐狸，有投稿后显示留言，均可展开 GitHub 投稿指引。展开投稿示例，核对日常投稿目录、Markdown 链接、同目录图片和年份筛选。用大量留言检查翻页、长文和多图收放，停用脚本后仍能读到所有往期留言。查看含信件和仅含祝福的两类信册，检查分组、长文、翻信及关闭操作 |
+| `/anniversary/` | 主导航不再单列周年页。从活动纪事进入。检查横竖海报、活动和信册入口。输入中文、表情和长文本，切换信纸，打开下载的 1200 × 800 PNG |
+| 多页面 | 站内导航、锚点和本地留言配图在当前页打开。B 站原文、远程配图、GitHub 投稿和周年游戏等外链在新标签页打开，原页面保留。拖动、隐藏、唤回桌宠，换页并切换紧凑布局。禁用 JavaScript 后确认手记、活动和信件正文仍可读 |
 
 细节见[手记与活动](journal.md)、[来信与投稿](letters.md)、[花笺与桌宠](interactions.md)和[图片与字体](assets.md)。路由检查通过仅能证明服务返回了对应页面，仍需单独验证交互和外部来源。
 
@@ -107,7 +109,9 @@ Get-ChildItem -LiteralPath $root -Recurse -Filter index.html -File | ForEach-Obj
 | 自定义域名 | `blog.xn--nemu-k77ja176r.space`，对应 [blog.芙眠眠nemu.space](https://blog.芙眠眠nemu.space/) |
 | `workers_dev` | `false` |
 
-先执行本地发布检查。此命令按 `build.command` 依次运行手记和信册生成器，并检查静态资源。完成后核对工作区差异，命令不会上传版本。
+仓库根目录是构建目录，环境需支持 Node 24 和 `npm ci`。若通过 Git 连接 Workers Builds，需要另行确认仓库、分支、权限与触发器。配置为 `npx wrangler deploy` 时，Wrangler 会执行 `wrangler.jsonc` 的 `build.command`，无需在控制台重复指定相同的构建命令。使用其他发布程序直接上传静态资源时先执行 `npm run build`，包括 Git 忽略的 `app.js`、`data/events.json`、`data/letters.json` 和留言配图。参考 [Workers Builds 环境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)和[构建配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)。
+
+先执行本地发布检查，命令会构建并检查静态资源，不上传版本。
 
 ```sh
 npx wrangler deploy --dry-run
@@ -129,4 +133,4 @@ npx wrangler deploy --dry-run
 | 生成时报模板错误 | 对照[生成范围](architecture.md)检查标记、ID、缩进和标签。修复后重新生成 |
 | 本地正文可读，个别配图不显示 | 在网络面板区分本地路径错误和外部缩略图失效，核对来源地址与图片回退显示 |
 | 本地有页面，线上缺失 | 检查发布版本实际包含的文件、大小写、目录中的 `index.html`、访问域名和缓存。来自 Git 的构建还要确认新增文件已经纳入该版本 |
-| 改域名后分享仍指向旧站 | 检查各页 canonical、Open Graph 绝对地址、来信生成器中的匹配字符串及文档链接，重新生成信册 |
+| 改域名后分享仍指向旧站 | 检查 `src/shared.jsx`、`src/meta.json`、`scripts/work-url.mjs`、Wrangler 路由和文档链接，再完整构建 |

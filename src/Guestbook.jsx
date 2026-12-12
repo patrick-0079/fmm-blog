@@ -1,0 +1,80 @@
+import { useRef } from "react";
+import { Icon, Link } from "./shared.jsx";
+import { dotted } from "./collections.js";
+import { DailyInstructions } from "./DailyInstructions.jsx";
+
+const github = "https://github.com/patrick-0079/fmm-blog";
+
+export function Contribute({ slug }) {
+  const filename = slug ? `content/inbox/${slug}/你的昵称.txt` : "content/guestbook/你的昵称-日期/main.json";
+  return <details className="contribute">
+    <summary><Icon name="write"/>我也想留言</summary>
+    <div>
+      <p>在 GitHub 新建 <code>{filename}</code>，通过 PR 投稿。</p>
+      {slug ? <p>第一行写昵称，第二行写日期（如 2026-12-12），接着写正文。想分享画作或视频，可以在最后单独一行放公开的 HTTPS 链接。</p>
+        : <DailyInstructions/>}
+      <p>即使 PR 未合并，GitHub 账号、提交记录和正文{!slug && "、图片"}也会公开。请勿填写联系方式。</p>
+      <p><Link href={github + "/new/main?filename=" + filename}>去 GitHub 投稿 <Icon name="out"/></Link>　<Link href={github + "/issues/new"}>更正或撤回 <Icon name="out"/></Link> 只需提供页面链接和公开署名。</p>
+    </div>
+  </details>;
+}
+
+export function Wish({ item, daily = false }) {
+  const href = item.url || item.work;
+  const source = href && <Link href={href}>{item.url ? "原动态" : "查看作品"} <Icon name="out"/></Link>;
+  const text = daily ? item.previewText : item.text;
+  // 只接受构建时由 guestbook-markdown 转义和校验过的投稿 HTML。活动祝福按纯文本渲染。
+  const body = daily
+    ? item.bodyHtml && <div className="wish-markdown" dangerouslySetInnerHTML={{ __html: item.bodyHtml }}/>
+    : text && <blockquote>{text}</blockquote>;
+  const long = text.length > 80 || text.split("\n").length > 3 || item.imageCount > 2;
+  const excerpt = item.imageCount > 2
+    ? `展开留言（${item.imageCount} 张图片）`
+    : Array.from(text).slice(0, 28).join("") + "… 读全文";
+  return <figure className="wish">
+    <div className="wish-meta"><span>{item.occasion}</span><time dateTime={item.date}>{dotted(item.date)}</time></div>
+    {!body ? <p className="work-link">{source}</p> : long ?
+      <details className="long-wish">
+        <summary><span>{excerpt}</span><span>{text ? "收起全文" : "收起图片"}</span></summary>
+        {body}
+      </details> : body}
+    <figcaption><strong>{item.author}</strong>{!!body && source}</figcaption>
+  </figure>;
+}
+
+function Grid({ entries, hidden }) {
+  return <div className="mail-grid" hidden={hidden}>
+    {entries.map((item, index) => <Wish key={index} item={item} daily/>)}
+  </div>;
+}
+
+export function Guestbook({ entries, page, change, ready }) {
+  const title = useRef(null);
+  const older = entries.slice(3);
+  const pages = Math.ceil(older.length / 6);
+  const current = page >= 0 && page < pages ? page : 0;
+  function turn(index) {
+    change({ page: index });
+    title.current.focus({ preventScroll: true });
+    title.current.scrollIntoView({ block: "start" });
+  }
+  return <section className="collection board" id="collection" aria-labelledby="board-title">
+    <div className="section-head"><h2 id="board-title">日常留言板</h2><span className="heading-line"/></div>
+    <Contribute/>
+    {entries.length ? <Grid entries={entries.slice(0, 3)}/> :
+      <div className="empty-board">
+        <img src="/images/waiting-fox.webp" width="480" height="320" alt="小狐狸邮差趴在信封上，等着收信"/>
+        <p>等你留下第一条留言</p>
+      </div>}
+    {pages > 0 && <details className="older-wishes">
+      <summary ref={title}>{`往期留言（${older.length}）`}</summary>
+      {Array.from({ length: pages }, (_, i) =>
+        <Grid key={i} entries={older.slice(i * 6, i * 6 + 6)} hidden={ready && current !== i}/>)}
+      {pages > 1 && <div className="wish-pager" hidden={!ready}>
+        <button type="button" onClick={() => turn(current - 1)} disabled={current === 0}>上一页</button>
+        <span role="status">{`第 ${current + 1} / ${pages} 页`}</span>
+        <button type="button" onClick={() => turn(current + 1)} disabled={current === pages - 1}>下一页</button>
+      </div>}
+    </details>}
+  </section>;
+}

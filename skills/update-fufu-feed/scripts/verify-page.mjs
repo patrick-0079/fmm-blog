@@ -1,5 +1,7 @@
 // 在仓库根目录运行 node skills/update-fufu-feed/scripts/verify-page.mjs。
 // 只在内存中核对，不写入文件，也不联网检查 B 站原文。
+import { isDeepStrictEqual } from "node:util";
+import { readJournal } from "../../../scripts/content-store.mjs";
 import { readFile } from "node:fs/promises";
 import { renderFeed, timestampOf } from "../../../scripts/render-feed.mjs";
 
@@ -53,8 +55,8 @@ function verifyCard(card, item, time, author) {
 
   const url = escaped(new URL(item.url).href);
   check(attr(one(card, /<a\b[^>]*>/g, "原文链接")[0], "href"), url, "原文链接或卡片顺序");
-  const body = one(card, /<(blockquote|h3)\b([^>]*)>([^<]*)<\/\1>/g, "正文");
-  check(body[1], video ? "h3" : "blockquote", "正文标签");
+  const body = one(card, /<(blockquote|h2)\b([^>]*)>([^<]*)<\/\1>/g, "正文");
+  check(body[1], video ? "h2" : "blockquote", "正文标签");
   if (!video) check(attr(body[2], "cite"), url, "摘录出处");
   check(body[3], escaped(video ? item.title : item.excerpt), video ? "视频原标题" : "动态原句");
 
@@ -102,7 +104,7 @@ export function verifyPage(feed, html) {
   // 无新增也要检查不会直接出现在卡片上的约束，如纪念事项和链接域名。
   // 按实际模板重建，发现上面逐项比对未覆盖的手工修改，兼容 Git 的换行转换。
   if (renderFeed(feed, html).replaceAll("\r\n", "\n") !== html) {
-    throw new Error("首页生成区与现有数据或模板不同，请先比对并保留手工修改。");
+    throw new Error("手记页生成区与现有数据或模板不同，请先比对并保留手工修改。");
   }
   return { count: cards.length, collected };
 }
@@ -111,12 +113,14 @@ export function verifyPage(feed, html) {
 if (import.meta.main) {
   try {
     const [json, html] = await Promise.all([
-      readFile("public/data/feed.json", "utf8"), readFile("public/index.html", "utf8"),
+      readFile("public/data/feed.json", "utf8"), readFile("public/journal/index.html", "utf8"),
     ]);
-    const { count, collected } = verifyPage(JSON.parse(json), html);
-    console.log(`首页与数据一致，共 ${count} 篇，整理于 ${collected}。`);
+    const { feed } = await readJournal();
+    if (!isDeepStrictEqual(feed, JSON.parse(json))) throw new Error("手记目录与 feed.json 不一致，请先核对源文件和构建结果");
+    const { count, collected } = verifyPage(feed, html);
+    console.log(`手记页与数据一致，共 ${count} 篇，整理于 ${collected}。`);
   } catch (error) {
-    console.error(`首页核对失败：${error.message}`);
+    console.error(`手记页核对失败：${error.message}`);
     process.exitCode = 1;
   }
 }

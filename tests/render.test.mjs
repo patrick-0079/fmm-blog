@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, rmSync, rmdirSync, truncateSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,7 +13,7 @@ function fixture(t) {
   const temp = mkdtempDisposableSync(join(tmpdir(), "nemu-render-"));
   t.after(() => temp.remove());
   const path = name => join(temp.path, name);
-  for (const name of ["scripts", "public/index.html", "public/letters/index.html"]) {
+  for (const name of ["public/index.html", "public/journal/index.html", "public/letters/index.html"]) {
     cpSync(new URL("../" + name, import.meta.url), path(name), { recursive: true });
   }
   const read = name => readFileSync(path(name), "utf8");
@@ -20,16 +21,38 @@ function fixture(t) {
   // A real submission in a renamed album would invalidate an unrelated test.
   mkdirSync(path("public/data"));
   mkdirSync(path("content/inbox"), { recursive: true });
-  write("content/guestbook.json", "[]");
   const albums = [{
     slug: "spring", title: "春日来信", tone: "lilac", image: "/cover.webp", date: "2025-01-01",
     letters: [{ id: "greeting", author: "小花", text: "春天好\n\u00a0 \n小花", abridged: true }],
     stars: [{ id: "star", author: "小花", text: "晚安" }],
   }];
-  const save = () => write("content/letters.json", JSON.stringify(albums));
+  const root = path("content/letters");
+  mkdirSync(root);
+  const created = [];
+  const save = () => {
+    for (const name of created.splice(0)) {
+      if (name.endsWith(".json")) rmSync(name);
+      else rmdirSync(name);
+    }
+    for (const { slug, letters, stars, ...info } of albums) {
+      const dir = join(root, slug);
+      mkdirSync(dir);
+      writeFileSync(join(dir, "main.json"), JSON.stringify(info));
+      for (const [key, list] of Object.entries({ mail: letters, stars })) {
+        mkdirSync(join(dir, key));
+        list.forEach((item, i) => {
+          const name = join(dir, key, i + ".json");
+          writeFileSync(name, JSON.stringify(item));
+          created.push(name);
+        });
+        created.push(join(dir, key));
+      }
+      created.push(join(dir, "main.json"), dir);
+    }
+  };
   save();
   const run = (script = "letters", error) => {
-    const result = spawnSync(process.execPath, ["scripts/render-" + script + ".mjs"], {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/render-" + script + ".mjs", import.meta.url))], {
       cwd: temp.path, encoding: "utf8",
     });
     if (error) {
@@ -57,6 +80,28 @@ test("投稿保留原文、转义和作品链接，重复生成不重复收录",
   assert.doesNotMatch(first, /[ \t]+$/m);
   run();
   assert.equal(read(file), first);
+});
+
+test("留言板只显示主动投稿。没有投稿时保留等信插画、投稿入口和活动信册", t => {
+  const { path, read, run, write } = fixture(t);
+  const page = "public/letters/index.html";
+  const message = "小狐狸收到我的第一封信啦";
+  const folder = "content/guestbook/小树-20250101";
+  run();
+  const empty = read(page);
+  const board = empty.split("<!-- board:start -->")[1].split("<!-- board:end -->")[0];
+  assert.match(board, /waiting-fox\.webp/);
+  assert.match(board, /去 GitHub 投稿/);
+  assert.doesNotMatch(board, /class="wish"|原动态/);
+  assert.match(empty, /href="\/letters\/spring\/"/);
+  mkdirSync(path(folder), { recursive: true });
+  write(folder + "/main.json", JSON.stringify({ author: "小树", date: "2025-01-01", text: message }));
+  run();
+  assert.ok(read(page).includes(message));
+  assert.doesNotMatch(read(page), /waiting-fox\.webp/);
+  rmSync(path(folder), { recursive: true });
+  run();
+  assert.equal(read(page), empty);
 });
 
 test("更改信册路径和撤下信册只清理对应的生成页面", t => {
@@ -91,8 +136,8 @@ test("无效编码、未来日期、非法公历日期、保留路径和不支�
   run("letters", /everyday/);
   albums[0].slug = "test-album";
   save();
-  mkdirSync(path("content/inbox/everyday"), { recursive: true });
-  const file = "content/inbox/everyday/check.txt";
+  mkdirSync(path("content/inbox/test-album"), { recursive: true });
+  const file = "content/inbox/test-album/check.txt";
   write(file, Buffer.from([0xff, 0xfe]));
   run("letters", /UTF-8.*check\.txt/);
   for (const date of ["2099-12-01", "2026-02-30", "0000-12-01"]) {
@@ -115,25 +160,197 @@ test("作品链接保留公开的中文路径和查询参数，拒绝内网、�
   ]) assert.equal(isPublicWorkUrl(url), false, url);
 });
 
-test("日常留言按日期置顶三条，作品仅展示一次，拒收错误稿时保留现有页面", t => {
+test("来信页可复制的投稿示例与说明一致，文字、作品、单独正文和图片均能收稿", t => {
   const { path, read, run, write } = fixture(t);
-  const inbox = "content/inbox/everyday";
+  run();
+  const landing = "public/letters/index.html";
+  const html = read(landing);
+  assert.match(html, /submit-fufu-message/);
+  const inline = html.match(/<summary>投稿示例<\/summary>[\s\S]*?<pre><code>([\s\S]*?)<\/code>/)[1];
+  const example = JSON.parse(inline.replaceAll("&quot;", '"'));
+  const guide = readFileSync(new URL("../content/inbox/README.md", import.meta.url), "utf8");
+  const examples = [...guide.matchAll(/```json\r?\n([\s\S]*?)```/g)].map(m => JSON.parse(m[1]));
+  assert.deepEqual(example, examples[0]);
+  assert.equal(examples.length, 3);
+  const markdown = guide.match(/```markdown\r?\n([\s\S]*?)```/)[1];
+  const image = readFileSync(new URL("../public/images/waiting-fox.webp", import.meta.url));
+  for (const [i, message] of [...examples, examples[2]].entries()) {
+    const folder = "content/guestbook/guide-" + i;
+    mkdirSync(path(folder), { recursive: true });
+    write(folder + "/main.json", JSON.stringify(message));
+    if (i >= 2) write(folder + "/drawing.webp", image);
+    if (i === 2) write(folder + "/message.md", markdown);
+  }
+  run();
+  const board = read(landing).split("<!-- board:start -->")[1].split("<!-- board:end -->")[0];
+  assert.equal(board.match(/<figure class="wish">/g).length, 4);
+  assert.match(board, /芙芙晚安！<\/p>\s*<p>明天见。/);
+  assert.match(board, /href="https:\/\/example.org\/my-drawing" target="_blank" rel="noopener noreferrer">查看作品/);
+  assert.match(board, /alt="粉色围巾的芙芙"/);
+  assert.match(board, /class="wish-attachments"/);
+});
+
+test("留言板置顶三条，其余每组六条，长文和多图收起但保留全部无脚本内容", t => {
+  const { path, read, run, write } = fixture(t);
+  for (let i = 1; i <= 22; i++) {
+    const folder = "content/guestbook/note-" + i;
+    mkdirSync(path(folder), { recursive: true });
+    write(folder + "/main.json", JSON.stringify({
+      author: "投稿人" + i, date: "2025-01-" + String(i).padStart(2, "0"),
+      text: i === 21 ? "![晚霞](https://example.org/sunset.webp)\n".repeat(3) : "晚安".repeat(i === 22 ? 60 : 1),
+    }));
+  }
+  run();
+  const board = read("public/letters/index.html").split("<!-- board:start -->")[1].split("<!-- board:end -->")[0];
+  assert.match(board, /往期留言（19）/);
+  assert.match(board, /展开留言（3 张图片）/);
+  assert.match(board, /读全文/);
+  assert.match(board, /class="wish-pager" hidden/);
+  assert.deepEqual(board.split('<div class="mail-grid">').slice(1).map(s => s.match(/<figure class="wish">/g).length), [3, 6, 6, 6, 1]);
+  assert.deepEqual([...board.matchAll(/<strong>投稿人(\d+)<\/strong>/g)].map(m => +m[1]), Array.from({ length: 22 }, (_, i) => 22 - i));
+});
+
+test("按目录收录日常留言并按日期展示，错误投稿保留现有页面", t => {
+  const { path, read, run, write } = fixture(t);
+  const inbox = "content/guestbook";
   mkdirSync(path(inbox));
-  const file = inbox + "/画作.txt";
-  write(file, "\uFEFF小画家\r\n2025-01-04\r\n https://example.org/art?a=1&b=2 \r\n");
-  for (const day of [1, 3, 2]) write(inbox + "/" + day + ".txt", `小树${day}\n2025-01-0${day}\n晚安`);
+  for (const name of ["画作", "01", "03-b", "03-a"]) mkdirSync(path(inbox + "/" + name));
+  const file = inbox + "/画作/main.json";
+  const drawing = { author: "小画家", date: "2025-01-04", work: "https://example.org/art?a=1&b=2" };
+  write(file, "\uFEFF" + JSON.stringify(drawing));
+  const plain = { author: "小树1", date: "2025-01-01", text: "晚安" };
+  write(inbox + "/01/main.json", JSON.stringify(plain));
+  write(inbox + "/03-b/main.json", JSON.stringify({ author: "小树B", date: "2025-01-03", text: "周末好" }));
+  write(inbox + "/03-a/main.json", JSON.stringify({
+    author: "小树A", date: "2025-01-03", text: "早安\n<祝福>", occasion: "来自评论区",
+    url: "https://www.bilibili.com/opus/123",
+  }));
   run();
   const landing = "public/letters/index.html";
   const html = read(landing);
   const [pinned, older] = html.split('class="older-wishes"');
-  assert.deepEqual([...pinned.matchAll(/<strong>(小[^<]+)<\/strong>/g)].map(m => m[1]), ["小画家", "小树3", "小树2"]);
-  assert.match(older, /小树1/);
+  assert.deepEqual([...pinned.matchAll(/<strong>(小[^<]+)<\/strong>/g)].map(m => m[1]), ["小画家", "小树A", "小树B"]);
+  const plainCard = older.match(/<figure class="wish">[\s\S]*?<\/figure>/)?.[0] ?? "";
+  assert.match(plainCard, /<p>晚安<\/p>/);
+  assert.match(plainCard, /小树1/);
+  assert.match(plainCard, /芙妮宝投稿/);
+  assert.doesNotMatch(plainCard, /<a\b/);
+  assert.match(pinned, /早安\n&lt;祝福&gt;/);
+  assert.match(pinned, /来自评论区/);
+  assert.match(pinned, /href="https:\/\/www\.bilibili\.com\/opus\/123" target="_blank" rel="noopener noreferrer">原动态/);
+  assert.match(pinned, /filename=content\/guestbook\/[^"/]+\/main\.json"/);
   assert.equal(pinned.split('href="https://example.org/art?a=1&amp;b=2"').length, 2);
-  for (const bad of ["https://localhost/a", "https://example.org/a\nhttps://example.org/b"]) {
-    write(file, "小画家\n2025-01-04\n" + bad);
-    run("letters", /作品链接.*画作\.txt/);
+  run();
+  assert.equal(read(landing), html);
+  for (const url of ["", " \t", null]) {
+    write(inbox + "/01/main.json", JSON.stringify({ ...plain, url }));
+    run();
     assert.equal(read(landing), html);
   }
+  for (const [bad, error] of [
+    [Buffer.from([0xff, 0xfe]), /UTF-8.*画作\/main\.json/], ["{", /有效的 JSON.*画作\/main\.json/],
+    [JSON.stringify([drawing]), /一条日常留言.*画作\/main\.json/],
+    [JSON.stringify({ ...drawing, date: "2025-02-29" }), /日期.*画作\/main\.json/],
+    [JSON.stringify({ ...drawing, work: "https://localhost/a" }), /作品链接.*画作\/main\.json/],
+    [JSON.stringify({ ...drawing, url: "http://example.org/original" }), /原动态链接 url.*画作\/main\.json/],
+    [JSON.stringify({ ...drawing, work: undefined }), /正文、图片或作品链接.*画作\/main\.json/],
+  ]) {
+    write(file, bad);
+    run("letters", error);
+    assert.equal(read(landing), html);
+  }
+  rmSync(path(file));
+  run("letters", /缺少日常留言入口 main\.json/);
+  assert.equal(read(landing), html);
+  rmdirSync(path(inbox + "/画作"));
+  run();
+  const remaining = read(landing);
+  assert.doesNotMatch(remaining, /小画家|class="older-wishes"/);
+  mkdirSync(path("content/inbox/everyday"));
+  write("content/inbox/everyday/旧稿.txt", "小树\n2025-01-01\n晚安");
+  run("letters", /旧日常投稿.*content\/guestbook/);
+  assert.equal(read(landing), remaining);
+});
+
+test("日常留言渲染 Markdown 和同目录图片，校验后发布并随撤回移除副本", t => {
+  const { path, read, run, write } = fixture(t);
+  const folder = "content/guestbook/小树-20251212";
+  mkdirSync(path(folder), { recursive: true });
+  const main = folder + "/main.json";
+  const body = folder + "/message.md";
+  const image = folder + "/画作 1.png";
+  const autoImage = folder + "/自动配图.png";
+  const output = "public/guestbook-media/小树-20251212";
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=", "base64");
+  const metadata = { author: "小树", date: "2025-12-12" };
+  write(main, JSON.stringify(metadata));
+  write(image, png);
+  write(autoImage, png);
+  const markdown = [
+    "# 给芙芙", "**晚安**，*明天见*",
+    "- [作品](https://example.org/gallery?theme=rose&from=blog)",
+    "- [站内活动](https://blog.芙眠眠nemu.space/events/)",
+    "- [本地附件](<画作 1.png>)",
+    "- [只显示文字](file:///sample)",
+    "![我的画](<画作 1.png>)",
+    "![远程图片](https://example.org/picture.png)",
+    "<em>字面标签</em>",
+    "```text", "**代码中的星号**", "```",
+  ].join("\n\n");
+  write(body, markdown);
+  run();
+  const landing = "public/letters/index.html";
+  const html = read(landing);
+  assert.match(html, /<h3>给芙芙<\/h3>/);
+  assert.match(html, /<strong>晚安<\/strong>，<em>明天见<\/em>/);
+  assert.match(html, /<ul><li><a href="https:\/\/example.org\/gallery\?theme=rose&amp;from=blog" target="_blank" rel="noopener noreferrer">作品<\/a><\/li><\/ul>/);
+  assert.match(html, /<li>只显示文字<\/li>/);
+  assert.match(html, /&lt;em&gt;字面标签&lt;\/em&gt;/);
+  assert.match(html, /<pre><code>[\s\n]*\*\*代码中的星号\*\*/);
+  assert.match(html, /src="https:\/\/example.org\/picture.png" alt="远程图片"/);
+  const localHref = "/guestbook-media/" + encodeURIComponent("小树-20251212") + "/" + encodeURIComponent("画作 1.png");
+  const eventsUrl = new URL("https://blog.芙眠眠nemu.space/events/").href;
+  assert.ok(html.includes(`<a href="${eventsUrl}">站内活动</a>`));
+  assert.ok(html.includes(`<a href="${localHref}">本地附件</a>`));
+  assert.ok(html.includes(`<a class="wish-image" href="${localHref}"><img`));
+  assert.match(html, /<a class="wish-image" href="https:\/\/example.org\/picture.png" target="_blank" rel="noopener noreferrer">/);
+  assert.equal(html.split('src="' + localHref + '" alt="我的画"').length, 2);
+  assert.match(html, /<div class="wish-attachments">/);
+  for (const name of ["画作 1.png", "自动配图.png"]) assert.deepEqual(readFileSync(path(output + "/" + name)), png);
+  assert.equal(existsSync(path(output + "/main.json")), false);
+  assert.equal(existsSync(path(output + "/message.md")), false);
+
+  // 坏稿无法覆盖已经生成的页面和图片。另一个留言的路径也不能当作本留言的附件。
+  write(body, "![缺图](missing.png)");
+  run("letters", /找不到同目录图片.*message\.md/);
+  assert.equal(read(landing), html);
+  write(body, markdown + "\n\n![别处图片](../其他留言/画.png)");
+  run();
+  assert.doesNotMatch(read(landing), /src="\.\.\/|src="[^"]+其他留言/);
+  write(body, markdown);
+  write(image, "这不是一张图片");
+  run("letters", /图片内容与扩展名不符/);
+  assert.deepEqual(readFileSync(path(output + "/画作 1.png")), png);
+  write(image, png);
+  truncateSync(path(image), 25 * 1024 * 1024 + 1);
+  run("letters", /每张留言图片最多 25 MiB/);
+  write(image, png);
+  write(main, JSON.stringify({ ...metadata, text: "正文也写在这里" }));
+  run("letters", /请填写在 text 或 message\.md 中的一处/);
+  write(main, JSON.stringify(metadata));
+
+  rmSync(path(body));
+  rmSync(path(image));
+  run();
+  assert.doesNotMatch(read(landing), /画作 1|我的画|字面标签/);
+  assert.match(read(landing), /投稿图片 1/);
+  assert.equal(existsSync(path(output + "/画作 1.png")), false);
+  assert.equal(existsSync(path(output + "/自动配图.png")), true);
+  for (const file of [main, autoImage]) rmSync(path(file));
+  rmdirSync(path(folder));
+  run();
+  assert.equal(existsSync(path(output)), false);
+  assert.match(read(landing), /等你留下第一条留言/);
 });
 
 test("手记按北京时间跨月排序，保留 @署名、换行和模板特殊字符", () => {
@@ -141,7 +358,7 @@ test("手记按北京时间跨月排序，保留 @署名、换行和模板特殊
   for (const date of ["2025-04-31", "2025-01-01T12:00", "0000-01-01"]) {
     assert.throws(() => timestampOf(date), /日期/);
   }
-  const template = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const template = readFileSync(new URL("../public/journal/index.html", import.meta.url), "utf8");
   const base = { type: "dynamic", id: "1234567890123456789", url: "https://www.bilibili.com/opus/1234567890123456789",
     publishedAt: "2025-01-31T15:59:59Z", excerpt: "谢谢 @小树\n<晚安> $&" };
   const next = { ...base, id: "2", url: "https://t.bilibili.com/2", publishedAt: "2025-01-31T16:00:00Z", excerpt: "新月份" };
@@ -158,18 +375,31 @@ test("手记按北京时间跨月排序，保留 @署名、换行和模板特殊
   assert.throws(() => renderFeed(feed, template + "<!-- feed:end -->"), /标记/);
 });
 
+test("直接生成手记页也拒绝 ASMR 纪念投稿和标成动态的视频链接", () => {
+  const template = readFileSync(new URL("../public/journal/index.html", import.meta.url), "utf8");
+  const video = { type: "video", id: "BV1abcdefghi", title: "【ASMR】周年特别篇", occasion: "直播一周年",
+    url: "https://www.bilibili.com/video/BV1abcdefghi/", publishedAt: "2025-06-01" };
+  const render = item => renderFeed({ author: { name: "测试" }, items: [item], updatedAt: "2025-06-01" }, template);
+  assert.throws(() => render(video), /ASMR/);
+  assert.throws(() => render({ ...video, type: "dynamic", id: "123", excerpt: "感谢大家" }), /视频不能/);
+  assert.match(render({ ...video, title: "【感谢视频】纪念回的感谢ovo" }), /纪念回的感谢ovo/);
+});
+
 test("手记拒绝普通视频和错误日期，含时区的日期按北京时间显示", t => {
-  const { read, run, write } = fixture(t);
-  const source = "public/data/feed.json";
+  const { path, read, run, write } = fixture(t);
+  const portal = read("public/index.html");
+  mkdirSync(path("content/journal"));
+  write("content/journal/_meta.json", JSON.stringify({ author: { name: "测试" }, updatedAt: "2025-06-01" }));
   const item = { type: "video", id: "test", title: "测试", publishedAt: "2025-05-31T16:00:00Z",
     url: "https://www.bilibili.com/video/test/" };
-  const save = () => write(source, JSON.stringify({ author: { name: "测试" }, items: [item], updatedAt: "2025-06-01" }));
+  const save = () => write("content/journal/test.json", JSON.stringify(item));
   save();
   run("feed", /occasion/);
   item.occasion = "纪念日";
   save();
   run("feed");
-  assert.ok(read("public/index.html").includes("2025.06.01"));
+  assert.equal(read("public/index.html"), portal);
+  assert.ok(read("public/journal/index.html").includes("2025.06.01"));
   for (const day of ["2025-02-29", "2026-02-30T23:30:00+08:00", "2099-12-12"]) {
     item.publishedAt = day;
     save();

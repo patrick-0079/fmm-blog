@@ -3,7 +3,7 @@
  * 匿名检查整份手记的来源、配图和视频封面。只读，不保存响应、图片和登录信息。
  * 0 表示全部通过初检，2 表示有项目需人工处理，1 表示脚本本身未能完成。
  */
-import { readFile } from "node:fs/promises";
+import { readJournal } from "../../../scripts/content-store.mjs";
 import { setTimeout as pause } from "node:timers/promises";
 
 const pageDomains = ["bilibili.com", "b23.tv"];
@@ -163,6 +163,6 @@ export function reportLinks(rows) {
 }
 
 if (import.meta.main) {
-  const feed = JSON.parse(await readFile("public/data/feed.json", "utf8"));
+  const { feed } = await readJournal();
   reportLinks(await auditLinks(feed));
 }

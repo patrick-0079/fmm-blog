@@ -28,3 +28,10 @@ export function isPublicWorkUrl(work) {
   const url = URL.parse(work);
   return !!url && url.protocol === "https:" && !url.username && !url.password && publicHost(url.hostname);
 }
+
+const blogOrigin = new URL("https://blog.芙眠眠nemu.space").origin;
+
+// 为已校验的投稿和活动链接选择打开方式。URL 会统一处理中文域名和相对路径。
+export function linkTargetAttributes(href) {
+  return new URL(href, blogOrigin).origin === blogOrigin ? "" : ' target="_blank" rel="noopener noreferrer"';
+}

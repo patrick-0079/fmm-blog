@@ -35,7 +35,7 @@ test("核对每张卡片、图片回退日期、筛选字段、源链接及生�
   for (const [from, to, error] of [
     ["共 3 篇", "共 2 篇", /entry-count/],
     ["整理于 2025.03.02", "整理于 2025.03.01", /feed-collected/],
-    ['data-type="video"', 'data-type="dynamic"', /筛选类型/],
+    ['class="entry-card" data-type="video"', 'class="entry-card" data-type="dynamic"', /筛选类型/],
     ['data-month="2025-01"', 'data-month="2024-12"', /筛选月份/],
     ["JAN · 2025", "DEC · 2024", /日期页年月/],
     ["&quot;纪念&quot;封面", "错误封面", /图片描述/],

@@ -6,75 +6,37 @@
 
 ## 从源文件到页面
 
-```mermaid
-flowchart LR
-    feed["public/data/feed.json"] --> renderFeed["render-feed.mjs"]
-    renderFeed --> home["首页的卡片、篇数、日期"]
-    data["content/guestbook.json 和 letters.json"] --> renderLetters["render-letters.mjs"]
-    inbox["content/inbox 下的投稿"] --> renderLetters
-    template["来信首页的手写模板"] --> renderLetters
-    renderLetters --> shelf["来信首页的留言板和信册架"]
-    renderLetters --> books["各信册详情页"]
-    hand["手写的选文、活动和周年页"] --> site["public/ 静态文件"]
-    home --> site
-    shelf --> site
-    books --> site
-    site --> reader["浏览器"]
-```
+[构建入口](../scripts/build.mjs)使用 esbuild 打包 [React 客户端](../src/client.jsx)，并由[预渲染模块](../scripts/prerender.mjs)通过 React 服务端渲染同一套组件。产物是静态文件，无需常驻 Node 进程。Cloudflare 托管 `public/`。
 
-两个脚本通过 `import.meta.url` 定位仓库中的文件，直接读写磁盘。它们可独立执行。Wrangler 的 `build.command` 用 `&&` 连接两条命令，手记生成成功后才会生成来信。开发服务的 `watch_dir` 包含 `scripts`、`content`、`public/data`。改动监听范围之外的来信页 HTML 模板时，手动重跑来信脚本。两处首页的手写部分同时承担模板职责，无法只凭 JSON 从空目录还原整个站点。
-
-| 位置 | 职责与边界 |
-| --- | --- |
-| [public/](../public/) | 网站根目录，含 HTML、CSS、浏览器脚本、字体、图片和公开的 [feed.json](../public/data/feed.json) |
-| [content/](../content/) | 信册、留言和投稿源文件。经筛选的内容会写入公开 HTML |
-| [scripts/](../scripts/) | 内容生成器，使用 Node.js 内置模块，无数据库或外部内容 API 依赖 |
-| [skills/](../skills/) | 投稿与手记更新相关的助手操作说明，网页和生成器不依赖这些文件 |
-| `references/` | 本地角色参考图，由 [.gitignore](../.gitignore) 忽略，生成和预览不依赖此目录 |
-| [doc/](README.md) | 仓库文档，不随站点静态目录发布 |
-| [wrangler.jsonc](../wrangler.jsonc) | Worker 名称、兼容日期、构建命令、监听目录、域名和静态资源目录。当前未指定应用服务端入口 |
-
-## 页面和浏览器脚本
-
-路径从站点根目录开始，`/events/` 对应 `public/events/index.html`。所有页面共用[桌宠模块](../public/fufu-pet/pet.js)和[唤回按钮样式](../public/fufu-pet/restore.css)。下表列出各页特有的依赖。
-
-| 路径与入口 | 样式 | 页面逻辑 |
+| 路径 | 源文件 | 数据与交互 |
 | --- | --- | --- |
-| [首页](../public/index.html) `/` | [journal.css](../public/journal.css) | [journal.js](../public/journal.js) 读取已有卡片，处理导航、类型与月份筛选、顺序及分批显示 |
-| [卷首选文](../public/notes/521/index.html) `/notes/521/` | `journal.css` + [note.css](../public/notes/521/note.css) | 静态正文和来源链接 |
-| [活动纪事](../public/events/index.html) `/events/` | `journal.css` + [collections.css](../public/collections.css) | [events.js](../public/events/events.js) 按分类隐藏条目、统计与反转顺序 |
-| [来信首页](../public/letters/index.html) `/letters/` | `journal.css` + `collections.css` | [albums.js](../public/letters/albums.js) 从封面的 `data-year` 生成筛选项 |
-| [信册详情示例](../public/letters/first-anniversary/index.html) `/letters/<slug>/` | `journal.css` + `collections.css` | 有署名信或星语时加载 [letters.js](../public/letters/letters.js)，管理分组、对话框与翻阅。仅有留言的页面使用原生 HTML |
-| [周年纪念册](../public/anniversary/index.html) `/anniversary/` | [archive.css](../public/anniversary/archive.css) + [card.css](../public/card.css) + [celebration.css](../public/celebration.css) | [card.js](../public/card.js) 本地绘制花笺并导出图片。此页有独立的导航和样式 |
+| `/` | [Home.jsx](../src/Home.jsx) | [motion.js](../src/motion.js) 管理滚动场景和减少动态效果 |
+| `/journal/` | [Journal.jsx](../src/Journal.jsx) | [手记生成器](../scripts/render-feed.mjs) 生成 `/data/feed.json`，支持筛选与站内预览 |
+| `/events/` | [Events.jsx](../src/Events.jsx) | [活动目录](../content/events/) 生成 `/data/events.json`，按分类与时间查看 |
+| `/letters/` | [Letters.jsx](../src/Letters.jsx)、[Guestbook.jsx](../src/Guestbook.jsx) | [来信生成器](../scripts/render-letters.mjs) 合并日常留言、活动投稿与信册，生成 `/data/letters.json` |
+| `/letters/<slug>/` | [Letters.jsx](../src/Letters.jsx) 中的 `Album` 与 `Reader` | 分组、锚点、随机拆信和续信 |
+| `/anniversary/` | [Anniversary.jsx](../src/Anniversary.jsx) | [card.js](../src/card.js) 在浏览器里绘制、导出花笺 |
 
-### 哪些 HTML 会被覆盖
+## 浏览器如何切换页面
 
-- [render-feed.mjs](../scripts/render-feed.mjs) 替换 `<!-- feed:start -->` 与 `<!-- feed:end -->` 之间的内容，并填写 `#entry-count` 和 `#feed-collected`。封面、选文入口、侧栏资料、导航等保留在 HTML 中。只有内容发生变化时才写入首页。
-- [render-letters.mjs](../scripts/render-letters.mjs) 替换来信首页中 `board` 与 `albums` 的注释区块。详情页由来信首页派生，脚本通过文字匹配更新 `<head>` 中的标题、描述和 canonical，再将 `<header class="collection-cover">` 到主内容结束标签前的部分整体换成信册主体。修改缩进、类名、文案或域名时要同步核对这些匹配。
-- 信册脚本先计算所有页面并检查待撤下的旧详情页，再逐本写入详情页，按需更新来信首页，最后移除校验通过的旧详情文件。文件写入中断时，修复后重跑并对照整个输出目录。
+- 每个地址有自己的 `index.html`、标题与 canonical。首次载入时浏览器读取所需 JSON，`hydrateRoot` 接管现有内容。脚本或数据未加载时仍能阅读正文，来信可用原生 `details` 展开。
+- [路由](../src/router.js)保留旧书签 `/#entries` 和 `/#about`。普通站内点击使用 History API 及 React 切换组件，浏览器前进、后退恢复筛选和滚动位置。文件下载、图片、修饰键点击沿用浏览器行为。外链另开标签页。
+- 同一个标签页首次打开某类内容时按需加载对应 JSON，后续切换复用。更新站点后刷新可加载新数据。切换组件时清理动画和画布监听器，桌宠跟随公共布局保留。
 
-字段、示例和排序规则见[手记与活动](journal.md)和[信册与投稿](letters.md)。
+## 如何修改
 
-## 跨页修改
-
-### 改主导航或加一个栏目
-
-1. 参考版式相近的页面，在 `public/<路径>/index.html` 放置页面，补齐 `lang="zh-CN"`、标题、描述、canonical、图标和样式。站内路径以 `/` 开头。若有分享图，核对 Open Graph 使用的绝对地址。
-2. 首页、活动页和来信首页各有一套主导航和内联 SVG 符号。逐页更新链接和当前页的 `aria-current`。首页内部锚点由 `journal.js` 单独处理，跨页返回选读要写 `/#entries`。卷首选文和周年页单独维护返回链接。
-3. 新页面接入[桌宠和唤回按钮](interactions.md)。复用图标时确认当前页面定义了对应的 `symbol`。保留跳转正文链接和唯一的目标 ID。
-4. 如果改动了来信首页的共用结构，重跑来信脚本，抽查含阅读器和仅含留言两种详情页。最后从首页点击进入新页面，再直接访问其 URL 并刷新。
-
-### 改动已有路径
-
-活动的 `id`、信册的 `slug` 和目录名承担不同职责。用旧值搜索源文件、投稿目录、手写页面和生成器。活动页到信册的链接由 HTML 维护，信册到活动的反向链接由 `event` 字段生成。周年归档另有两处导航，详情页返回信册架用 `/letters/#albums`。调整路径前确定旧地址如何处理，再复查所有入口。
+1. 只加内容时参考[内容目录说明](../content/README.md)。[扫描器](../scripts/content-store.mjs)从项目根目录读取相应文件夹，按日期或文件名稳定排序。手记和信册的生成器继续验证内容。生成结果不要手工编辑。
+2. [App.jsx](../src/App.jsx)集中管理导航、页脚、样式和路由组件。[meta.json](../src/meta.json)存放页面元信息，[Icons.jsx](../src/Icons.jsx)提供共享图标。新增栏目时同步补充路由、构建入口、预渲染路径和测试。
+3. `public/journal.css` 和 `public/fufu-pet/restore.css` 全站共用。首页、活动及来信、周年页样式按当前路径启用。周年页归在活动纪事，跨页进入手记列表用 `/journal/#entries`。
+4. 改活动日期、信册目录或信件 ID 时同时检查活动资料、信册 `event`、周年页、投稿目录与书签。信册改名还要核对[旧页面撤下规则](letters.md)。
 
 ## 访问与数据范围
 
 | 内容 | 保存或请求位置 |
 | --- | --- |
-| 手记、活动、信件正文 | 页面随 HTML 交付，阅读选文无需在 B 站登录。打开原动态、视频、直播间或外部图片时，请求会到相应外站 |
-| 浏览记录 | 手记筛选与展开数量、活动分类与顺序、信册分组分别通过 `history.state` 的 `journal`、`archive`、`letterSection` 记录在当前历史项 |
-| 公开投稿 | 在 GitHub 提交文本，维护者审核并生成网页。项目没有在线写入留言的后端接口 |
+| 手记、活动、信件正文 | 页面随 HTML 交付，阅读手记无需在 B 站登录。打开原动态、视频、直播间或外部图片时，请求会到相应外站 |
+| 浏览记录 | `history.state.view` 保存手记筛选与展开数量、活动分类与顺序、年份或信册分组。滚动位置在当前标签页内按历史项保存 |
+| 公开投稿 | 日常留言在 GitHub 提交含 `main.json` 的文件夹，可附 Markdown 正文和图片。活动祝福提交 TXT 文件。维护者审核后生成网页 |
 | 花笺文字 | 当前页面的输入框与 Canvas，用户可下载 PNG。生成脚本和信册都不读取花笺内容 |
 | 桌宠偏好 | 保存在浏览器同源 `localStorage`，桌面与紧凑布局分别记录。不同域名或端口的设置独立 |
 

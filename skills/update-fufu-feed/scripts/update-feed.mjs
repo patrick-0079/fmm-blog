@@ -1,18 +1,22 @@
 /**
  * 在 fmm-blog 根目录运行。无参数检查现有手记，带候选 JSON 数组预演更新，
- * 只有额外传入 --write 才会写入本地数据和首页。三种用法都会审查所有旧链接。
+ * 只有额外传入 --write 才会写入本地数据和手记页。三种用法都会审查所有旧链接。
  * 选文、原文核实和异常页面复核由编辑完成。这里不登录、不发布，也不删除旧稿。
  */
-import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { link, mkdtemp, readFile, rename, rm, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
-import { renderFeed, timestampOf } from "../../../scripts/render-feed.mjs";
+import { journalOrder, journalMeta, journalPath, readJournal } from "../../../scripts/content-store.mjs";
+import { isDeepStrictEqual, parseArgs } from "node:util";
+import { checkVideo, readPoll, renderFeed, timestampOf } from "../../../scripts/render-feed.mjs";
 import { auditLinks, publicUrl, reportLinks } from "./audit-links.mjs";
 import { verifyPage } from "./verify-page.mjs";
 
 const dataPath = "public/data/feed.json";
-const pagePath = "public/index.html";
-const renderer = "scripts/render-feed.mjs";
+const pagePath = "public/journal/index.html";
+const renderSources = [
+  "scripts/render-feed.mjs", "scripts/content-store.mjs", "scripts/prerender.mjs", "src/App.jsx", "src/shared.jsx",
+  "src/Icons.jsx", "src/Journal.jsx", "src/collections.js", "src/meta.json",
+].map(file => new URL("../../../" + file, import.meta.url));
 const read = path => readFile(path, "utf8");
 const beijing = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
@@ -51,12 +55,21 @@ function candidate(raw, uid) {
   timestampOf(item.publishedAt);
   const original = required(raw.original, "original").replace(/\r\n?/g, "\n");
   if (item.type === "video") {
-    item.occasion = required(raw.occasion, "纪念事项 occasion").trim();
+    item.occasion = raw.occasion;
     item.title = original;
     if (raw.title != null && raw.title !== original) throw new Error("视频标题有改动");
+    checkVideo(item);
+    item.occasion = item.occasion.trim();
   } else {
     item.excerpt = required(raw.excerpt, "excerpt").replace(/\r\n?/g, "\n");
     if (!original.includes(item.excerpt)) throw new Error("摘录须为连续原句，请核对 @昵称、标点和换行");
+  }
+  if (raw.poll !== undefined) {
+    item.poll = readPoll(item.type, raw.poll);
+    const results = item.poll.options.flatMap(({ label, percent }) => [label, percent + "%"]);
+    if (!original.includes([...results, item.poll.participants + "人参与", "投票已结束"].join("\n"))) {
+      throw new Error("投票结果须与已结束的原投票一致");
+    }
   }
   if (raw.image != null || raw.imageAlt != null) {
     item.image = publicUrl(required(raw.image, "image"), true).href;
@@ -65,7 +78,6 @@ function candidate(raw, uid) {
   return item;
 }
 
-const newestFirst = (a, b) => timestampOf(b.publishedAt) - timestampOf(a.publishedAt);
 
 export function mergeCandidates(feed, batch) {
   if (!Array.isArray(batch)) throw new Error("候选文件须为 JSON 数组");
@@ -93,40 +105,56 @@ export function mergeCandidates(feed, batch) {
   // 没有新稿时保留原始顺序和整理日，避免每次检查都产生一次空更新。
   const next = added.length ? {
     ...feed, updatedAt: beijing.format(),
-    items: [...feed.items, ...added].sort(newestFirst),
+    items: [...feed.items, ...added].sort(journalOrder),
   } : feed;
   return { next, added, skipped };
 }
 
 async function snapshot() {
-  const [json, html, script] = await Promise.all([read(dataPath), read(pagePath), read(renderer)]);
-  return { json, html, script };
+  const [{ feed, files }, json, html, ...sources] = await Promise.all([
+    readJournal(), ...[dataPath, pagePath, ...renderSources].map(read),
+  ]);
+  return { feed, files, json, html, sources };
 }
 
-// 两个文件无法一次原子替换。先在项目所在卷、public 之外写好两份新文件与数据备份。
-// 单个 rename 不会将磁盘写满等异常造成的半份内容留在首页，失败时尽可能恢复原数据。
-async function savePair(before, json, html) {
+// 新条目独立落盘。替换旧文件之前重新检查输入，失败时仅回滚仍与本次写入相同的文件。
+async function saveBatch(before, next, added, json, html) {
   const dir = await mkdtemp(join(process.cwd(), ".fufu-feed-"));
-  const data = join(dir, "feed.json");
-  const page = join(dir, "index.html");
-  const backup = join(dir, "before.json");
+  const { items, ...meta } = next;
+  const targets = [
+    ...added.map(item => [journalPath(item), JSON.stringify(item, null, 2) + "\n"]),
+    [journalMeta, JSON.stringify(meta, null, 2) + "\n", new Map(before.files).get(journalMeta)],
+    [dataPath, json, before.json],
+    [pagePath, html, before.html],
+  ];
+  const written = [];
   try {
-    await writeFile(data, json);
-    await writeFile(page, html);
-    await writeFile(backup, before.json);
-    const current = await snapshot();
-    if (Object.keys(before).some(key => current[key] !== before[key])) {
-      throw new Error("检查期间文件有变化，未写入，请重新读取");
+    for (const [index, [, text, original]] of targets.entries()) {
+      await writeFile(join(dir, "new-" + index), text);
+      if (original !== undefined) await writeFile(join(dir, "old-" + index), original);
     }
-    await rename(data, dataPath);
-    try {
-      // 外部编辑器或站点生成器可能在两个替换动作之间保存文件，缩小覆盖窗口。
-      if (await read(pagePath) !== before.html) throw new Error("首页已被修改，停止替换");
-      await rename(page, pagePath);
-    } catch (error) {
-      if (await read(dataPath) === json) await rename(backup, dataPath);
-      throw error;
+    if (!isDeepStrictEqual(await snapshot(), before)) throw new Error("检查期间文件有变化，未写入，请重新读取");
+    for (const [index, [path, text, original]] of targets.entries()) {
+      const temp = join(dir, "new-" + index);
+      if (original === undefined) {
+        // 硬链接不会覆盖意外重名的文件，且读者看不到半份 JSON。
+        await link(temp, path);
+      } else {
+        if (await read(path) !== original) throw new Error("检查期间文件有变化 " + path);
+        await rename(temp, path);
+      }
+      written.push({ index, path, text, original });
     }
+    const saved = await snapshot();
+    if (!isDeepStrictEqual(saved.feed, next)) throw new Error("写入后手记目录与预演不一致");
+    verifyPage(saved.feed, saved.html);
+  } catch (error) {
+    for (const { index, path, text, original } of written.reverse()) {
+      if (await read(path).catch(() => null) !== text) continue;
+      if (original === undefined) await unlink(path);
+      else await rename(join(dir, "old-" + index), path);
+    }
+    throw error;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -138,20 +166,21 @@ async function main() {
     throw new Error("用法为 node skills/update-fufu-feed/scripts/update-feed.mjs [候选文件.json] [--write]");
   }
   const before = await snapshot();
-  const feed = JSON.parse(before.json);
-  // 先查旧稿，即使没有候选、候选格式有误或首页不同步，也能拿到本次全量检查结果。
+  const { feed } = before;
+  // 先查旧稿，即使没有候选、候选格式有误或手记页不同步，也能拿到本次全量检查结果。
   const oldLinks = await auditLinks(feed);
   reportLinks(oldLinks);
+  if (!isDeepStrictEqual(feed, JSON.parse(before.json))) throw new Error("手记目录与 feed.json 不一致，请核对并重新构建");
   verifyPage(feed, before.html);
   for (const type of ["dynamic", "video"]) {
-    const list = feed.items.filter(item => item.type === type).sort(newestFirst);
+    const list = feed.items.filter(item => item.type === type).sort(journalOrder);
     console.log(`${type} 已收 ${list.length} 篇，最新 ${list[0]?.publishedAt ?? "暂无"}`);
   }
   const batch = positionals.length ? JSON.parse((await read(positionals[0])).replace(/^\uFEFF/, "")) : [];
   const { next, added, skipped } = mergeCandidates(feed, batch);
   if (skipped.length) console.log("跳过重复稿件", skipped.join("、"));
   if (!added.length) {
-    console.log("首页与数据一致，没有新增，未改动文件。");
+    console.log("手记页与数据一致，没有新增，未改动文件。");
     return;
   }
 
@@ -170,9 +199,7 @@ async function main() {
     return;
   }
 
-  await savePair(before, json, html);
-  const saved = await snapshot();
-  verifyPage(JSON.parse(saved.json), saved.html);
+  await saveBatch(before, next, added, json, html);
   console.log(`本地已新增 ${added.length} 篇，现共 ${next.items.length} 篇。未发布。`);
 }
 

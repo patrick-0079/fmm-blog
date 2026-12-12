@@ -1,21 +1,18 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { renderPage } from "./prerender.mjs";
+import { readJournal } from "./content-store.mjs";
+import { labels } from "../src/collections.js";
 
-const labels = { dynamic: "动态摘录", video: "纪念视频" };
-const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const dateFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
 });
-const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const escape = (value) => String(value).replace(/[&<>"']/g, (char) => escapes[char]);
-const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-
 function publicUrl(value, domains) {
   const url = new URL(value);
   if (url.protocol !== "https:" || url.username || url.password || url.port ||
       !domains.some((domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`))) {
     throw new Error(`不支持的公开链接：${value}`);
   }
-  return escape(url.href);
+  return url.href;
 }
 
 export function timestampOf(iso) {
@@ -32,68 +29,71 @@ export function timestampOf(iso) {
   return timestamp;
 }
 
-function readItem(item) {
-  if (item.type === "video" && (typeof item.occasion !== "string" || !item.occasion.trim())) {
+// 标题只能提示风险。选稿时仍要看作品本身，不能仅凭纪念事项放行。
+export function checkVideo(item) {
+  if (typeof item.occasion !== "string" || !item.occasion.trim()) {
     throw new Error(`手记只收录纪念视频。请在 occasion 注明纪念事项，或移除普通投稿（${item.id}）。`);
   }
+  const title = item.title.normalize("NFKC").replace(/[\s._·-]/g, "");
+  if (/as(?:mr|rm)/i.test(title)) {
+    throw new Error(`原始 ASMR 投稿一律不收录。请核实视频内容，拿不准时先询问用户（${item.id}）。`);
+  }
+}
+
+// 仅展示已结束的单选投票。保留原站公布的比例，不从四舍五入后的比例推算票数。
+export function readPoll(type, poll) {
+  if (type !== "dynamic" || !Number.isSafeInteger(poll?.participants) || poll.participants < 1 ||
+      !Array.isArray(poll.options) || poll.options.length < 2) {
+    throw new Error("请核对动态投票的参与人数和选项");
+  }
+  const options = poll.options.map(option => {
+    const { label, percent } = option ?? {};
+    if (typeof label !== "string" || !label.trim() || !Number.isFinite(percent) || percent < 0 || percent > 100) {
+      throw new Error("请核对投票选项和百分比");
+    }
+    return { label, percent };
+  });
+  const total = options.reduce((sum, option) => sum + option.percent, 0);
+  if (Math.abs(total - 100) > .05 * options.length + 1e-6) throw new Error("投票百分比之和有误");
+  return { participants: poll.participants, options };
+}
+
+function readItem(item) {
   const content = item.type === "video" ? item.title : item.excerpt;
   if (typeof item.id !== "string" || !item.id.trim()) throw new Error("手记 ID 必须是非空字符串。");
-  if (!Object.hasOwn(labels, item.type) || typeof content !== "string" || !content.trim()) {
+  if (item.type === "all" || !Object.hasOwn(labels, item.type) || typeof content !== "string" || !content.trim()) {
     throw new Error(`缺少手记类型、原文摘录、视频原标题或 ID：${item.id ?? "未知"}`);
   }
-  return { ...item, timestamp: timestampOf(item.publishedAt) };
-}
-
-function renderItem(item, author) {
-  const day = dateFormat.format(item.timestamp);
-  const [year, month, date] = day.split("-");
-  const image = item.image
-    ? `<img src="${publicUrl(item.image, ["hdslb.com", "biliimg.com"])}" alt="${escape(item.imageAlt || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-    : "";
+  if (item.type === "video") checkVideo(item);
+  else if (/^\/video\//i.test(new URL(item.url).pathname) || /^BV[0-9a-z]+$/i.test(item.id)) {
+    throw new Error(`视频不能作为文字动态收录（${item.id}）。`);
+  }
+  const poll = item.poll === undefined ? undefined : readPoll(item.type, item.poll);
+  timestampOf(item.publishedAt);
   const url = publicUrl(item.url, ["bilibili.com", "b23.tv"]);
-  const body = item.type === "video"
-    ? `<h3>${escape(item.title)}</h3>`
-    : `<blockquote cite="${url}">${escape(item.excerpt)}</blockquote>`;
-  return `          <article class="entry-card" data-type="${item.type}" data-month="${day.slice(0, 7)}">
-            <a href="${url}">
-              <div class="entry-media">
-                <span class="entry-dateline" aria-hidden="true"><small>${months[Number(month) - 1]} · ${year}</small><b>${date}</b>${icon("flower")}</span>${image}
-              </div>
-              <div class="entry-copy">
-                <div class="entry-meta"><span class="type">${icon(item.type === "video" ? "video" : "feather")}${labels[item.type]}</span><time datetime="${escape(item.publishedAt)}">${icon("calendar")}${day.replaceAll("-", ".")}</time><span class="entry-author">${escape(author)}</span></div>
-                ${body}
-                <span class="entry-read">${item.type === "video" ? "观看视频" : "阅读原动态"} ${icon("out")}</span>
-              </div>
-            </a>
-          </article>`;
-}
-
-function replaceLabel(html, id, label) {
-  const marker = new RegExp(`(<(span|small|p)\\b[^>]*\\bid="${id}"[^>]*>)[^<]*(</\\2>)`, "g");
-  if ([...html.matchAll(marker)].length !== 1) throw new Error(`首页需要一个 ${id} 元素。`);
-  return html.replace(marker, (_, start, tag, end) => start + label + end);
+  const image = item.image ? publicUrl(item.image, ["hdslb.com", "biliimg.com"]) : undefined;
+  return { ...item, poll, url, image };
 }
 
 export function renderFeed(feed, page) {
   if (!Array.isArray(feed.items) || !feed.items.length) throw new Error("快照中没有可收录的手记。");
-  const items = feed.items.map(readItem).sort((a, b) => b.timestamp - a.timestamp);
+  if (page != null && (page.split("<!-- feed:start -->").length !== 2 ||
+      page.split("<!-- feed:end -->").length !== 2)) throw new Error("手记页需要一对手记标记。");
+  const items = feed.items.map(readItem);
   if (new Set(items.map(item => item.id)).size !== items.length) throw new Error("快照含重复的手记 ID。");
-  const entries = items.map(item => renderItem(item, feed.author.name)).join("\n");
-  const markers = /(<!-- feed:start -->)[\s\S]*?(^[ \t]*<!-- feed:end -->)/m;
-  if (!markers.test(page) || page.split("<!-- feed:start -->").length !== 2 ||
-      page.split("<!-- feed:end -->").length !== 2) throw new Error("首页需要一对手记标记。");
-  const collectedDay = dateFormat.format(timestampOf(feed.updatedAt)).replaceAll("-", ".");
-  let nextPage = page.replace(markers, (_, start, end) => `${start}\n${entries}\n${end}`);
-  nextPage = replaceLabel(nextPage, "entry-count", `共 ${items.length} 篇`);
-  return replaceLabel(nextPage, "feed-collected", `整理于 ${collectedDay}`);
+  timestampOf(feed.updatedAt);
+  return renderPage("/journal/", { ...feed, items });
 }
 
-if (import.meta.main) {
-  const dataFile = new URL("../public/data/feed.json", import.meta.url);
-  const pageFile = new URL("../public/index.html", import.meta.url);
-  const feed = JSON.parse(await readFile(dataFile, "utf8"));
-  const page = await readFile(pageFile, "utf8");
-  const nextPage = renderFeed(feed, page);
-  if (nextPage !== page) await writeFile(pageFile, nextPage, "utf8");
-  console.log(`已生成 ${feed.items.length} 条手记。`);
+export async function generateJournal() {
+  const { feed } = await readJournal();
+  const html = renderFeed(feed);
+  await mkdir("public/data", { recursive: true });
+  const json = JSON.stringify(feed, null, 2) + "\n";
+  await writeFile("public/data/feed.json", json, "utf8");
+  await mkdir("public/journal", { recursive: true });
+  await writeFile("public/journal/index.html", html, "utf8");
+  console.log("已生成 " + feed.items.length + " 条手记。");
 }
+
+if (import.meta.main) await generateJournal();

@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-01",
+  "time": "22:00",
+  "kind": "纪念回",
+  "title": "一周年新衣纪念回",
+  "text": "12 月 1 日晚十点，芙芙穿上新衣，和芙妮宝一起庆祝开播一周年。小叶子做的纪念影片、大家写的信，也都藏进了《芙芙的晚安小屋》。",
+  "image": "https://i1.hdslb.com/bfs/new_dyn/093c02a8c09939096813af7c5647e7793546844953054084.jpg@468w_352h_1c.webp",
+  "alt": "一周年新衣预告，粉色花丛中是芙芙的新造型剪影",
+  "width": 468,
+  "height": 352,
+  "pictureHref": "https://www.bilibili.com/opus/1271266489478938664",
+  "pictureLabel": "新衣剪影",
+  "links": [
+    {
+      "label": "新衣剪影",
+      "href": "https://www.bilibili.com/opus/1271266489478938664"
+    },
+    {
+      "label": "周年海报与回馈清单",
+      "href": "https://www.bilibili.com/opus/1275679924909244440"
+    },
+    {
+      "label": "纪念回感谢视频",
+      "href": "https://www.bilibili.com/video/BV1dp1CzLELU/"
+    },
+    {
+      "label": "晚安小屋",
+      "href": "https://1-year.芙眠眠nemu.space/"
+    },
+    {
+      "label": "周年纪念册",
+      "href": "/anniversary/"
+    },
+    {
+      "label": "周年来信",
+      "href": "/letters/first-anniversary/"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "/": {
+    "title": "芙眠眠手记 · Nemu Journal",
+    "description": "芙妮宝整理的芙眠眠 nemu 粉丝博客。在这里读芙芙的日常手记，回顾直播活动，翻开芙妮宝的来信。",
+    "ogTitle": "芙眠眠手记 · Nemu Journal",
+    "ogDescription": "要一起来收集温暖日常的碎片吗？",
+    "image": "https://i0.hdslb.com/bfs/new_dyn/cd9a7f1fc664cce2c6d02da6330e51a83546844953054084.png@720w.webp",
+    "theme": "#faf8f1"
+  },
+  "/journal/": {
+    "title": "芙芙手记 · 芙眠眠手记",
+    "description": "翻阅芙眠眠 nemu 的日常、活动感想、感谢和纪念视频。",
+    "ogTitle": "芙芙手记 · 芙眠眠手记",
+    "ogDescription": "把直播间外的小事，一页一页收好。",
+    "image": "https://i0.hdslb.com/bfs/new_dyn/cd9a7f1fc664cce2c6d02da6330e51a83546844953054084.png@720w.webp",
+    "theme": "#faf8f1"
+  },
+  "/events/": {
+    "title": "活动纪事 · 芙眠眠手记",
+    "description": "从第一次开播到周年夜，翻翻芙芙的节目单、海报和直播后记。",
+    "ogTitle": "活动纪事 · 芙眠眠手记",
+    "ogDescription": "从第一次开播到周年夜，翻翻芙芙的节目单、海报和直播后记。",
+    "image": "https://i0.hdslb.com/bfs/new_dyn/093c02a8c09939096813af7c5647e7793546844953054084.jpg@720w.webp",
+    "theme": "#faf8f2"
+  },
+  "/letters/": {
+    "title": "芙妮宝来信 · 芙眠眠手记",
+    "description": "芙妮宝写给芙芙的日常留言、来信和活动祝福。",
+    "ogTitle": "芙妮宝来信 · 芙眠眠手记",
+    "ogDescription": "芙妮宝写给芙芙的日常留言、来信和活动祝福。",
+    "image": "https://i0.hdslb.com/bfs/new_dyn/82ccbe6ee900915a7acea758575c155c3546844953054084.jpg@720w.webp",
+    "theme": "#faf8f2"
+  },
+  "/anniversary/": {
+    "title": "直播一周年纪念 · 芙眠眠手记",
+    "description": "走进《芙芙的晚安小屋》，读芙妮宝的周年来信，写一张给芙芙的花笺。",
+    "ogTitle": "芙眠眠 nemu · 直播一周年",
+    "ogDescription": "从第一次见面，到这一年的每一句晚安。",
+    "image": "https://blog.芙眠眠nemu.space/images/anniversary-knit-wide.webp",
+    "theme": "#faf8f2"
+  }
+}

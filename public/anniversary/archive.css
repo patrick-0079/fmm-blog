@@ -4,66 +4,114 @@
   font-weight: 700;
   font-display: swap;
 }
-
-:root {
-  color-scheme: light;
-  --paper: #fcf9f5;
-  --ink: #432d35;
-  --berry: #94405c;
-  --serif: "Nemu Poster", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
-  --latin: Georgia, "Times New Roman", serif;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--paper);
+@font-face {
+  font-family: "Nemu Celebration Glyphs";
+  src: url("/fonts/celebration-glyphs.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+4E50, U+5FEB, U+FF01;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-body, h1, h2, p, figure { margin: 0; }
-h1 > span { display: block; }
-h2 { font-family: var(--serif); line-height: 1.3; letter-spacing: -.035em; }
-img { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-a:focus-visible { outline: 3px solid #762d55; outline-offset: 3px; }
-svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
-.symbols { position: absolute; width: 0; height: 0; pointer-events: none; }
+.celebration { background: #fbefdb; }
+.celebration .celebration-art { left: 29%; }
+.celebration .cover-art { object-position: right 27%; }
+.celebration::before {
+  background: linear-gradient(90deg, #fbefdb 12%, #fbefdb 29%, #fceadad9 40%, #ffe7d866 56%, transparent 69%);
+}
+.celebration .cover-kicker { font-size: 13px; letter-spacing: .14em; }
+.celebration h1 {
+  font-family: "Nemu Celebration Glyphs", "Nemu Poster", var(--serif);
+  font-size: clamp(35px, 4.35vw, 59px);
+  letter-spacing: .02em;
+}
+.celebration h1 small { display: block; font-size: .72em; margin-bottom: 5px; }
+.celebration h1 span { color: #994f54; }
+.celebration .read-button:hover { color: #fffdf3; }
+.celebration .feature-link { display: flex; gap: 6px; font-size: 14px; }
+.celebration .cover-actions { flex-wrap: wrap; row-gap: 0; }
+.anniversary-stamp {
+  position: absolute;
+  bottom: 8%;
+  right: 3%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 1em;
+  aspect-ratio: 1;
+  background: #fff9ead9;
+  border: 3px double #ad7663;
+  border-radius: 50%;
+  outline: 1px dashed #b1826a;
+  outline-offset: -7px;
+  color: #935543;
+  transform: rotate(12deg);
+  font: clamp(76px, 8vw, 105px)/1 var(--latin);
+}
+.anniversary-stamp i { font-size: .39em; letter-spacing: -.08em; }
+.anniversary-stamp small { font-size: .08em; letter-spacing: .08em; margin: .45em 0; }
+.anniversary-stamp .icon { font-size: .12em; }
 
-.archive-nav {
+.keepsakes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 24px 38px;
+  padding: 18px 0;
+  background: #fffdf7;
+  border: 1px solid #d9d5c6;
+  border-radius: 8px;
+  box-shadow: 1px 3px 0 #eee9dc;
+}
+.keepsakes a {
   display: flex;
-  justify-content: space-between;
-  gap: 0 10px;
-  flex-wrap: wrap;
-  min-height: 44px;
-  padding-inline: clamp(16px, 4vw, 64px);
-  color: #744154;
-  background: #fff8ef;
-  font-size: .85rem;
-}
-.archive-nav a { display: inline-flex; align-items: center; gap: .45em; min-height: 44px; }
-.archive-nav a[hidden] { display: none; }
-.archive-nav a:hover { color: var(--berry); text-decoration: underline; text-underline-offset: .25em; }
-.archive-nav span { font-family: var(--latin); }
-main .celebration { min-height: calc(100vh - 44px); min-height: calc(100svh - 44px); }
-
-.ticket {
-  display: inline-flex;
+  gap: clamp(12px, 1.5vw, 23px);
   align-items: center;
-  justify-content: center;
-  padding: 13px 22px;
-  border-radius: 4px;
-  color: #fffaf7;
-  background: var(--berry);
-  font-size: .96rem;
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: .045em;
+  padding: 4px clamp(15px, 2.4vw, 36px);
 }
-.ticket:hover { background: #783149; }
-.eyebrow { display: flex; align-items: center; gap: 10px; color: var(--berry); font: 600 .76rem/1.4 var(--latin); letter-spacing: .15em; }
-.eyebrow span { width: 28px; height: 1px; background: currentColor; }
-#wishes { max-width: calc(100% - 40px); }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media (max-width: 480px) {
-  .archive-nav { padding-inline: 10px; gap: 0 5px; font-size: 12px; }
-  .archive-nav a { gap: 3px; }
+.keepsakes a + a { border-left: 1px dashed #cdc6b4; }
+.keepsakes strong { font: 700 clamp(18px, 1.62vw, 23px)/1.4 var(--serif); letter-spacing: .04em; }
+.keepsakes small { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 4px; }
+.keepsakes .icon { color: var(--green); margin-left: auto; }
+.keepsakes a:hover strong, .keepsakes a:hover .icon { color: var(--rose); }
+.postage {
+  position: relative;
+  flex: none;
+  width: clamp(49px, 4.8vw, 68px);
+  aspect-ratio: .85;
+  padding: 6px;
+  transform: rotate(-5deg);
+  filter: drop-shadow(1px 2px 1px #6e574534);
+  background: radial-gradient(#fffdf8 67%, transparent 70%) 0 0 / 7px 7px;
+}
+.postage::before { content: ""; position: absolute; inset: 3px; background: #fffdf8; }
+.postage img { display: block; position: relative; width: 100%; height: 100%; object-fit: cover; }
+.keepsakes a:nth-child(even) .postage { transform: rotate(4deg); }
+.keepsakes a:hover .postage { transform: rotate(0); }
+
+@media (max-width: 1040px) {
+  .keepsakes a { padding-inline: 16px; gap: 12px; }
+  .keepsakes small { font-size: 12px; }
+}
+@media (max-width: 900px) {
+  .keepsakes small { display: none; }
+  .keepsakes strong { font-size: 17px; }
+  .keepsakes a { padding-inline: 13px; gap: 8px; }
+}
+@media (max-width: 760px) {
+  .keepsakes { padding-block: 14px; margin-block: 16px 24px; }
+  .keepsakes a { display: grid; gap: 7px; justify-items: center; padding: 0; }
+  .keepsakes strong { font-size: clamp(14px, 3.5vw, 17px); letter-spacing: 0; }
+  .keepsakes .icon { display: none; }
+}
+@media (max-width: 660px) {
+  .celebration { display: block; min-height: 0; margin-top: 15px; }
+  .celebration .celebration-art { display: block; position: relative; inset: auto; aspect-ratio: auto; height: min(69vw, 338px); }
+  .celebration .cover-art { object-position: center 22%; }
+  .celebration::before { display: none; }
+  .celebration .cover-copy { padding: 17px 22px 23px; margin: 0; background: transparent; }
+  .celebration .cover-kicker { font-size: 11px; }
+  .celebration h1 { margin-top: 8px; font-size: clamp(20px, 6.8vw, 40px); letter-spacing: 0; }
+  .celebration h1 small { display: inline; font-size: inherit; }
+  .celebration .cover-intro { font-size: 13px; margin: 9px 0 13px; }
+  .celebration .feature-link { font-size: 12px; }
+  .anniversary-stamp { top: 20px; right: auto; left: 20px; bottom: auto; font-size: 64px; transform: rotate(-12deg); }
 }

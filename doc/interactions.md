@@ -4,22 +4,22 @@
 
 ## 周年纪念册
 
-从首页的「周年纪念」或活动条目进入 `/anniversary/`。直接维护[归档页 HTML](../public/anniversary/index.html)，两个内容生成脚本都不会改写它。页面分为海报 `#celebration` 与花笺 `#wishes`，打开即显示海报，无需调整系统时间。
+从「活动纪事」中直播一周年条目的「周年纪念册」进入 `/anniversary/`。布局在 [Anniversary.jsx](../src/Anniversary.jsx)，分享信息在 [meta.json](../src/meta.json)。海报 `#celebration` 下方是带邮票插图的三个入口与花笺 `#wishes`。
 
 | 要修改的内容 | 修改位置和联动项 |
 | --- | --- |
-| 年份与文案 | 页面的标题、描述、Open Graph、两个 `time`、主标题、纪念章、祝福默认值。同步检查 [card.js](../public/card.js) 画出的落款、日期和下载文件名。 |
-| 导航与外链 | 「活动资料」指向 [活动页](../public/events/index.html)的 `#event-2026-12-01`，「芙妮宝来信」打开 `/letters/first-anniversary/`。海报里的直播间和周年纪念页是外部站点。改动活动 ID 或信册目录时要同步更新入口。 |
-| 构图 | [celebration.css](../public/celebration.css) 与 HTML 的 `picture` 都以 660px 为界。宽度 ≤ 660px 使用[竖图](../public/images/anniversary-knit-portrait.webp)，更宽时使用[横图](../public/images/anniversary-knit-wide.webp)。检查裁切位置、人物发夹、文字对比度和 `og:image`。 |
-| 样式与字体 | [archive.css](../public/anniversary/archive.css) 定义导航、共享按钮、颜色和 `poster-serif.woff2`。海报标题还用到 `celebration-glyphs.woff2`，其 `unicode-range` 仅覆盖「快乐！」。修改标题后检查新字的回退字体。 |
+| 年份与文案 | 页面的标题、描述、Open Graph、两个 `time`、主标题、纪念章、祝福默认值。同步检查 [card.js](../src/card.js) 画出的落款、日期和下载文件名。 |
+| 导航与外链 | 海报上的「芙芙的晚安小屋」打开周年游戏，「写张花笺」在当前页定位到编辑器。下方「周年来信」进入 `/letters/first-anniversary/`，「新衣纪念回」指向[活动页](../public/events/index.html)的 `#event-2026-12-01`，「芙芙的直播间」打开 B 站直播间。改动活动 ID 或信册目录时要同步更新入口。 |
+| 构图 | [archive.css](../public/anniversary/archive.css) 与 HTML 的 `picture` 都以 660px 为界。宽度 ≤ 660px 使用[竖图](../public/images/anniversary-knit-portrait.webp)，更宽时使用[横图](../public/images/anniversary-knit-wide.webp)。检查裁切位置、人物发夹、文字对比度和 `og:image`。 |
+| 样式与字体 | [journal.css](../public/journal.css) 提供主导航、封面、按钮和页脚的共用样式。`archive.css` 调整海报构图、纪念章和邮票，海报标题使用 `poster-serif.woff2` 和 `celebration-glyphs.woff2`，后者的 `unicode-range` 仅覆盖「快乐！」。修改标题后检查新字的回退字体。 |
 
-旧版倒计时的 [anniversary.js](../public/anniversary.js) 和 [style.css](../public/style.css) 仍位于静态目录，当前页面没有加载它们。旧脚本依赖 `.clock` 和 `#anniversary-date` 等节点，直接引入会在访问缺失节点时出错。当前页面没有 `?preview=celebration` 开关。
+旧版倒计时的 [anniversary.js](../public/anniversary.js)、[style.css](../public/style.css) 和全屏海报的 [celebration.css](../public/celebration.css) 仍位于静态目录，当前页面没有加载它们。旧脚本依赖 `.clock` 和 `#anniversary-date` 等节点，直接引入会在访问缺失节点时出错。当前页面没有 `?preview=celebration` 开关。
 
 ## 花笺的输入和导出
 
 祝福只在当前页面的 Canvas 上绘制。脚本不保存草稿，也不会把文字提交到留言板。公开投稿见[来信与投稿](letters.md)。
 
-1. **初始化**　[card.js](../public/card.js) 以 `defer` 加载。它找到 `[data-wish-card]`，取得 `.wish-preview` 的 2D 上下文并完成首次 `refresh()` 后，才解除花笺区域和 `nav a[href="#wishes"]` 的隐藏状态。禁用脚本或拿不到上下文时，海报和其他导航仍可用。
+1. **初始化**　周年组件挂载时运行 [mountCard](../src/card.js)。它找到 `[data-wish-card]`，取得 `.wish-preview` 的 2D 上下文并完成首次 `refresh()` 后，解除花笺区域和 `a[href="#wishes"]` 的隐藏状态。离开周年页会清理全局监听器。禁用脚本或拿不到上下文时，海报和其他导航仍可用。
 2. **输入**　中文输入法组词期间暂缓刷新，`compositionend` 时处理。保存上限 48 字，空白也计数。优先用 `Intl.Segmenter` 按字素簇计数，缺少此 API 时按 Unicode 码点拆分，复合表情可能占多格。超限时输入框保留全文，预览显示前 48 字和省略号，页面提示需删减的字数。超限或纯空白时禁止下载。浏览器返回页面及保存前会重新检查输入和配色。
 3. **排版**　`draw()` 去掉首尾空白，压缩行内空白，以 1020 像素正文宽度测量和换行。超过五行会把换行也合并为空格再排一次。正文使用系统字体，各平台断行可能不同。画布为 1200 × 800 像素，[card.css](../public/card.css) 控制预览缩放、投影和旋转，宽度 ≤ 760px 时编辑器与预览上下排列。
 4. **保存**　点击「保存花笺 PNG」后，脚本通过 `canvas.toDataURL('image/png')` 和临时下载链接生成 `芙眠眠-一周年花笺.png`。提示「花笺已生成。」只表示脚本已触发下载。验收时打开下载文件核对尺寸和内容，网页上的桌面背景和旋转效果不进入 PNG。
@@ -30,19 +30,9 @@
 
 ### 新页面接入
 
-每个页面放一组以下元素。模块在加载时查询页面上的第一个 `[data-pet-restore]`，组件展示和隐藏都依赖这个按钮。信册详情继承[来信首页](../public/letters/index.html)的公用结构，调整时修改首页模板，运行 `node scripts/render-letters.mjs` 后检查详情页。
+[App.jsx](../src/App.jsx)在页面外层只挂载一份 `<fufu-pet>` 和页脚 `[data-pet-restore]`，首次挂载后加载桌宠模块。站内切换只替换主内容，桌宠的位置和展开状态可沿用。新增页面复用这套公共布局。
 
-```html
-<!-- 放入 head -->
-<link rel="stylesheet" href="/fufu-pet/restore.css">
-<script type="module" src="/fufu-pet/pet.js"></script>
-
-<!-- 放在 body 结束前 -->
-<fufu-pet></fufu-pet>
-<button type="button" hidden data-pet-restore>唤回小小芙</button>
-```
-
-[restore.css](../public/fufu-pet/restore.css) 只负责页底按钮。组件内部结构与样式位于 [pet.js](../public/fufu-pet/pet.js) 的开放式 Shadow DOM。排查面板样式时在开发者工具里展开 `<fufu-pet>` 下的阴影根节点。
+[restore.css](../public/fufu-pet/restore.css) 控制页脚右侧的两个操作及手机布局。组件内部结构与样式位于 [pet.js](../public/fufu-pet/pet.js) 的开放式 Shadow DOM。排查面板样式时在开发者工具里展开 `<fufu-pet>` 下的阴影根节点。
 
 ### 布局与存储
 

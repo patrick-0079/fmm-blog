@@ -1,25 +1,34 @@
-# 手记、卷首选文与活动纪事
+# 芙芙手记与活动纪事
 
 [文档索引](README.md) · [来信与投稿](letters.md)
 
 | 要更新的内容 | 从这里改 | 如何生效 |
 | --- | --- | --- |
-| 首页 `/#entries` 的卡片、总篇数、整理日期 | [feed.json](../public/data/feed.json) | 在仓库根目录运行 `node scripts/render-feed.mjs` |
-| 首页封面、卷首入口、侧栏及导航 | [首页 HTML](../public/index.html) | 直接修改手写区域 |
-| 卷首选文 `/notes/521/` | [选文 HTML](../public/notes/521/index.html) 和 [note.css](../public/notes/521/note.css) | 直接修改文章和样式 |
-| 活动纪事 `/events/` | [活动 HTML](../public/events/index.html) | 手工按开始时间倒序插入活动 |
+| 首页封面与滚动场景 | [Home.jsx](../src/Home.jsx)、[home.css](../public/home.css)、[motion.js](../src/motion.js) | `npm run build` 后核对暂停与减少动态效果 |
+| 手记页 `/journal/#entries` | [手记目录](../content/journal/) | 在仓库根目录运行 `node scripts/render-feed.mjs` |
+| 手记标题、侧栏及导航 | [Journal.jsx](../src/Journal.jsx)、[App.jsx](../src/App.jsx) | `npm run build` |
+| 活动纪事 `/events/` | [活动目录](../content/events/)、[Events.jsx](../src/Events.jsx) | `npm run build` |
 
 ## 收录一篇手记
 
-先核对作者、发布时间、原文和图片出处。优先选有生活细节、创作过程或个人感受的内容。首页显示整理后的选读，浏览器直接读取 HTML。生成器不会抓取 B 站，也不会核实链接所指的作品或作者。`feed.json` 位于公开目录，只放可公开的信息。
+先核对作者、发布时间、原文和图片出处，再按下面的顺序取舍。
 
-摘录时对照原动态的可见正文，尤其核对感谢对象的 `@昵称`、换行和标点。纯文本导出可能漏掉作为链接显示的昵称。
+1. **原始 ASMR 投稿一律不收。** 即使作品与活动、周年或感谢有关，也不能收录作品本身、自动分享或单纯为它引流的动态。普通视频同样跳过。
+2. 活动回顾、开播前后的感受、里程碑和感谢都可以选。预告里独立成篇的心意也可以摘录。日期、节目单和参与方式等资料放在活动纪事。
+3. 日常动态可以是纯文字或图文，优先选有具体生活细节、离开上下文也能读懂的原文。独立写成的制作幕后也可酌情收录，如分享解决录音底噪的近况，即便正文顺带提到投稿。相似内容选有代表性的几条。
+4. 拿不准时，附上原文链接、相关原句和疑点问用户。确认前不把这条加入候选文件，其他已确定的稿件可以继续处理。
 
-用[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)整理手记时，按技能说明预演候选并核对新旧链接。即使没有新稿，也要运行 `node skills/update-fufu-feed/scripts/update-feed.mjs`。退出码 2 表示有链接需要逐条复核。用浏览器检查可见正文和实际配图，避免把登录提示误判为原文下架。单独运行 `node skills/update-fufu-feed/scripts/verify-page.mjs` 可离线比对首页和数据。
+摘录使用连续原句，不加 AI 点评。对照原动态的可见正文，尤其核对感谢对象的 `@昵称`、换行和标点。纯文本导出可能漏掉作为链接显示的昵称。
+
+每篇手记保存成一个 JSON，构建时生成公开的 `public/data/feed.json` 和完整 HTML。只放可公开的信息。更新脚本和生成器会拦下标题带 ASMR 或 ASRM 标记的视频。还需人工核对作品本身、作者和纪念事项。
+
+用[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)整理手记时，按技能说明预演候选并核对新旧链接。即使没有新稿，也要运行 `node skills/update-fufu-feed/scripts/update-feed.mjs`。退出码 2 表示有链接需要逐条复核。用浏览器检查可见正文和实际配图，避免把登录提示误判为原文下架。单独运行 `node skills/update-fufu-feed/scripts/verify-page.mjs` 可离线比对手记页和数据。
+
+上传前以目标版本为基线，逐条列出本次会新增、修改或移除的动态及纪念视频，附日期、原文链接和改动说明。等用户明确批准该批清单后，再推送或部署。
 
 ### 数据格式
 
-顶层 `updatedAt` 填本次整理日期，`items` 是非空数组。`author.name` 出现在所有卡片上，`author.uid` 和 `author.url` 用于记录来源。页面中的个人空间、直播间和「到 B 站查看全部动态」链接独立维护。
+在 [`_meta.json`](../content/journal/_meta.json) 填写本次整理日期 `updatedAt`。`author.name` 出现在所有卡片上，`author.uid` 和 `author.url` 用于记录来源。各条手记单独放在同目录的 `日期-ID.json` 中。个人空间和直播间入口由组件维护。
 
 | 条目字段 | 填写方式 |
 | --- | --- |
@@ -30,70 +39,64 @@
 | `publishedAt` | 原文发布时间。仅知日期时用 `YYYY-MM-DD`，脚本按北京时间零点处理。含时间时需带时区，例如 `2026-05-21T15:58:00+08:00`。日期必须有效，折算到北京时间后不能晚于今天。`updatedAt` 也遵循此规则。 |
 | `url` | B 站原文链接，允许 `bilibili.com`、`b23.tv` 及其子域。 |
 | `image`、`imageAlt` | 配图可省略。有图时使用 `hdslb.com`、`biliimg.com` 或其子域的公开缩略图，并补充图片描述。 |
+| `poll` | 可选，只在动态中收录已结束的投票。`participants` 是正整数。`options` 按原顺序填写至少两组 `label` 和 `percent`，百分比使用 0 到 100 的数字。例如[4 月 21 日的投票](https://www.bilibili.com/opus/1193413300973469701)共 118 人，依次为「是的」68.6% 和「yes」31.4%。列表和站内预览共用这组结果。 |
 
-原文与配图都使用 HTTPS，链接中不要包含用户名、密码或非默认端口。以下两条来自现有数据，示范同一个 `items` 数组中两种条目的写法。新增时替换全部资料，避免重复 ID。
+原文和配图使用 HTTPS，链接中不要包含账号、密码或非默认端口。以下两种条目分别保存成独立的文件，新增时替换全部资料并避免重复 ID。
 
 ```json
-[
-  {
-    "id": "1204789428095025175",
-    "type": "dynamic",
-    "publishedAt": "2026-05-21T15:58:00+08:00",
-    "url": "https://www.bilibili.com/opus/1204789428095025175",
-    "excerpt": "有你们在的每一天，我都觉得自己挺幸运的。"
-  },
-  {
-    "id": "BV1dp1CzLELU",
-    "type": "video",
-    "occasion": "直播一周年",
-    "publishedAt": "2026-12-02T16:51:30+08:00",
-    "url": "https://www.bilibili.com/video/BV1dp1CzLELU/",
-    "title": "【感谢视频】纪念回的感谢ovo"
-  }
-]
+{
+  "id": "1204789428095025175",
+  "type": "dynamic",
+  "publishedAt": "2026-05-21T15:58:00+08:00",
+  "url": "https://www.bilibili.com/opus/1204789428095025175",
+  "excerpt": "有你们在的每一天，我都觉得自己挺幸运的。"
+}
 ```
 
-### 生成并核对首页
+```json
+{
+  "id": "BV1dp1CzLELU",
+  "type": "video",
+  "occasion": "直播一周年",
+  "publishedAt": "2026-12-02T16:51:30+08:00",
+  "url": "https://www.bilibili.com/video/BV1dp1CzLELU/",
+  "title": "【感谢视频】纪念回的感谢ovo"
+}
+```
+
+### 生成并核对手记页
 
 ```sh
 node scripts/render-feed.mjs
-git status --short -- public/data/feed.json public/index.html
-git diff -- public/data/feed.json public/index.html
+node skills/update-fufu-feed/scripts/verify-page.mjs
+git status --short -- content/journal public/data/feed.json public/journal/index.html
+git diff -- content/journal public/data/feed.json public/journal/index.html
 ```
 
 1. [生成器](../scripts/render-feed.mjs)按发布时间从新到旧排列，使用北京时间生成日期和 `data-month`。例如 `2026-05-31T16:00:00Z` 归到 6 月。检查原始时区和公历日期，尤其注意跨月条目。
-2. 首页要保留一对独占行的 `<!-- feed:start -->` 和 `<!-- feed:end -->`。两者之间的卡片会整体替换。要改卡片模板，请改脚本的 `renderItem()`。要调样式，请改 [journal.css](../public/journal.css)。
-3. 生成器还会更新 `#entry-count` 和 `#feed-collected` 的纯文本。若提示缺少元素，检查对应 ID 是否唯一、是否使用双引号、标签是否为 `small`、`span` 或 `p`，内部有无嵌套标签。
+2. 卡片在 [Journal.jsx](../src/Journal.jsx) 中维护，样式见 [journal.css](../public/journal.css)。预渲染时会写入唯一一对 `<!-- feed:start -->` 和 `<!-- feed:end -->`，供独立核对。
+3. `verify-page.mjs` 对比目录内容与快照，逐卡检查原文、配图和链接。`#entry-count` 与 `#feed-collected` 分别显示总数和整理日。
 4. 同步交付数据和 HTML。`git diff` 不显示未跟踪文件的内容，首次新增时结合 `git status` 和文件本身检查。
 
-### 验证选读交互
+### 验证手记交互
 
-[journal.js](../public/journal.js)读取已生成的卡片，按 `data-type` 和 `data-month` 筛选。启动 `npx wrangler dev` 后，打开终端给出的本地地址并进入 `/#entries`。
+[筛选逻辑](../src/collections.js)使用条目类型与北京时间月份。启动 `npm run dev` 后，进入 `/journal/#entries`。
 
 - 首次最多显示 5 篇。「翻看更多手记」每次增加 5 篇，焦点移至本批第一条链接，显示完后按钮隐藏。
 - 切换类型后月份仅列出该类型有内容的月份。之前选中的月份仍可用时继续保留，否则回到「全部月份」。只有一种内容时只生成「全部手记」按钮。
 - 切换类型、月份或排序都会重置显示上限。「最早在前」反转生成顺序。`#entry-count` 默认显示总篇数，按类型或月份筛选后显示「匹配数 / 总篇数」。`#feed-status` 为读屏用户报告匹配数与已显示数。
-- 选择筛选条件或翻看更多后，进入另一页再用浏览器后退。核对类型、月份、排序和已展开的篇数。页面通过 `history.state.journal` 保存当前历史项的阅读状态。
+- 选择筛选条件或翻看更多后，打开原文并关闭新标签页。再切换到活动纪事，点击浏览器后退。核对类型、月份、排序和已展开的篇数。当前历史项的阅读状态保存在 `history.state.view`。
+- 动态卡片保留完整的连续摘录。支持弹窗时列表最多显示 3 行，宽度不超过 620px 时最多 4 行。点击卡片或按 Enter 在站内预览全部摘录及配图，长文在弹窗内滚动，底部的「去 B 站看原文」在新标签页打开原动态。核对长文滚动、关闭后的焦点与列表位置。禁用脚本时卡片显示完整摘录并在新标签页打开 B 站。纪念视频始终在新标签页打开播放页。
 - 无配图时应显示日期页。临时阻止缩略图加载，确认脚本隐藏失败的图片，日期与原文链接依然可用。禁用 JavaScript 后应能直接阅读所有卡片，筛选工具与更多按钮隐藏。
-
-## 更换卷首选文
-
-当前首页「读卷首选文」通过 `.feature-link` 进入 `/notes/521/`。即使选文也收录在 `feed.json`，手记卡片仍直接链接 B 站，站内选文需单独维护。
-
-1. 新增选文时可参考 [521 页面](../public/notes/521/index.html)，在 `public/notes/<slug>/` 下创建 `index.html`。保留原有选文地址，核对样式表路径、标题、描述、规范链接 `canonical`、署名及 `time`。
-2. 让 `blockquote[cite]` 与文末可点击的来源指向同一原文。分段节选时用现有 `<p class="omission" aria-label="中间有省略">……</p>` 标出省略处。
-3. 更新首页 `.feature-link`，从首页进入新文章，验证跳到正文、返回 `/#entries`、前往原文与 `/letters/` 的链接。窄屏检查标题断行和正文边距。
 
 ## 收录一场活动
 
-在 [活动页](../public/events/index.html) 的 `.events-list` 内复制相近的 `article.event`。图文可参考 `#event-2026-12-01`，投票可参考 `#event-2026-04-21`。
+在[活动目录](../content/events/)新建一个 JSON，参照[生日回](../content/events/2026-10-24.json)或[最简示例](../content/README.md)。日常投票收在手记里。
 
-1. 以活动实际开始的北京时间确定插入位置，从新到旧排列。同步更新 `time[datetime]`、年份、月日和可选的 `small` 时刻。跨年场次按开播日归档。
-2. 设唯一锚点 `event-YYYY-MM-DD`。同日多场可加短后缀区分。保持已有锚点稳定，[周年页](../public/anniversary/index.html)与[信册数据](../content/letters.json)都可能引用它。
-3. 让 `data-kind` 和 `.event-kind` 文字一致。现有类别为「纪念回」「节日企划」「互动」。新增类别时在 `.collection-tools .filters` 同步添加同值按钮，空值留给「全部活动」。类别样式在 [collections.css](../public/collections.css)。
-4. 更新标题、简介和 `.event-resources` 中的预告、节目单、回顾等来源。图文替换缩略图、尺寸、`alt` 和链接的 `aria-label`，保留懒加载与 `referrerpolicy="no-referrer"`。投票同步修改数字、条宽及无障碍描述。
-5. 有对应信册时，活动页手工添加 `/letters/<slug>/`，信册的 `event` 填 `/events/#event-YYYY-MM-DD` 并按[来信指南](letters.md)重新生成。双向点击确认能定位到正确活动。
+1. `date` 填活动开始的北京时间日期，`time` 可填 `HH:mm`。跨年场次按开播日归档。每个日期只能生成一个 `event-YYYY-MM-DD` 锚点。
+2. `kind` 填分类，现有「纪念回」「节日企划」。分类按钮、场数和排序由组件生成。样式见 [collections.css](../public/collections.css)。
+3. 填写 `title`、`text` 和 `links`。每条链接有 `label` 和 `href`。配图可选，提供 `image` 时要写 `alt`。缩略图尺寸默认 468 × 352，`pictureHref` 和 `pictureLabel` 默认取首条资料的链接及名称。
+4. 有信册时在 `links` 添加 `/letters/<slug>/`，也可直达 `#mail` 或 `#messages`。信册的 `main.json` 用 `event` 指回 `/events/#event-YYYY-MM-DD`。
+5. 运行 `npm run build`。核对资料和信册双向跳转，切换分类和顺序，检查场数、图片裁切、资料链接换行及浏览器后退。
 
-[events.js](../public/events/events.js)将列表的每个直接子元素都计作一场活动，按 `data-kind` 精确匹配。说明文字放在列表外。排序只反转初始顺序，若「最近在前」显示不对，先检查 HTML 中的排列。逐个点击分类并切换顺序，确认场数和可见条目相符，再用手机宽度检查图片裁切和资料链接换行。
-
-分类和排序保存在当前浏览器历史项的 `history.state.archive` 中。进入信册后用浏览器后退，确认控件选中状态与可见活动一致。直接打开活动的锚点链接时，检查目标场次可以定位。
+分类和排序保存在当前浏览器历史项的 `history.state.view` 中。进入信册后用浏览器后退，确认控件选中状态与可见活动一致。直接打开活动的锚点链接时，检查目标场次可以定位。

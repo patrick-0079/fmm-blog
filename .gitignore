@@ -3,3 +3,7 @@ node_modules/
 .dev.vars*
 .env*
 /references/
+/public/guestbook-media/
+/public/app.js
+/public/data/letters.json
+/public/data/events.json
