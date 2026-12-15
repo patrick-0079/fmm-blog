@@ -41,5 +41,5 @@
 ## 交付前
 
 1. 按改动运行上表中的生成器，核对源数据和生成的 HTML。若生成区已有需要保留的手改，先在临时副本验证。仅改文档时核对相对链接、命令和示例即可。
-2. 用 `node --check <文件路径>` 检查改过的 JS 或 MJS，用 `npm run build` 检查 JSX。运行 `node --test` 和 `npm run test:browser`。在仓库根目录运行 `npx wrangler dev`，按[验证清单](doc/operations.md)检查相关页面与交互。
+2. 用 `node --check <文件路径>` 检查改过的 JS 或 MJS，用 `npm run build` 检查 JSX。运行 `node --test` 和 `npm run test:browser`。常规芙芙手记更新、补录和账号采样按[手记更新 Skill](skills/update-fufu-feed/SKILL.md)做本地构建与页面验收，跳过 Wrangler。其他需要 Worker 验证的改动，在仓库根目录运行 `npx wrangler dev`，按[验证清单](doc/operations.md)检查相关页面与交互。
 3. 运行 `git diff --check`、`git status --short`，检查新增文件、生成结果和无关差异。行为、数据格式或命令有变动时，同步对应文档。交付时说明验证结果与未覆盖项。
