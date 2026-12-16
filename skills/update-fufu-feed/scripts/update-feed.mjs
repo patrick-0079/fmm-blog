@@ -1,6 +1,6 @@
 /**
  * 在 fmm-blog 根目录运行。无参数检查现有手记，带候选 JSON 数组预演更新，
- * 只有额外传入 --write 才会写入本地数据和手记页。三种用法都会审查所有旧链接。
+ * 只有额外传入 --write 才会写入本地数据和手记页。默认检查旧链接；日常增量用 --skip-existing-link-audit。
  * 选文、原文核实和异常页面复核由编辑完成。这里不登录、不发布，也不删除旧稿。
  */
 import { link, mkdtemp, readFile, rename, rm, unlink, writeFile } from "node:fs/promises";
@@ -161,14 +161,15 @@ async function saveBatch(before, next, added, json, html) {
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ options: { write: { type: "boolean" } }, allowPositionals: true });
+  const { values, positionals } = parseArgs({ options: { write: { type: "boolean" }, "skip-existing-link-audit": { type: "boolean" } }, allowPositionals: true });
   if (positionals.length > 1 || (values.write && !positionals.length)) {
-    throw new Error("用法为 node skills/update-fufu-feed/scripts/update-feed.mjs [候选文件.json] [--write]");
+    throw new Error("用法为 node skills/update-fufu-feed/scripts/update-feed.mjs [候选文件.json] [--write] [--skip-existing-link-audit]");
   }
   const before = await snapshot();
   const { feed } = before;
   // 先查旧稿，即使没有候选、候选格式有误或手记页不同步，也能拿到本次全量检查结果。
-  await auditAndReport(feed);
+  if (values["skip-existing-link-audit"]) console.log("本轮跳过旧链接联网全查；仍校验本地页面和新增候选链接。");
+  else await auditAndReport(feed);
   if (!isDeepStrictEqual(feed, JSON.parse(before.json))) throw new Error("手记目录与 feed.json 不一致，请核对并重新构建");
   verifyPage(feed, before.html);
   for (const type of ["dynamic", "video"]) {

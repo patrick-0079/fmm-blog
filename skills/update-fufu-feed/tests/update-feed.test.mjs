@@ -195,3 +195,17 @@ test("检查期间手记页被编辑时保留现场，数据也不落盘", t => 
   assert.equal(read(data), initial[0]);
   assert.equal(read(page), initial[1] + "<!-- 同时修改 -->");
 });
+
+test("日更跳过旧链接请求，但仍校验本地页面、检查新链接并拦截失效新稿", t => {
+  const { data, page, read, write, update, initial } = fixture(t, "deleted");
+  assert.deepEqual(update("--skip-existing-link-audit"), [""]);
+  assert.deepEqual([read(data), read(page)], initial);
+  assert.throws(() => update("batch.json", "--write", "--skip-existing-link-audit"));
+  assert.deepEqual(read("requests.txt").trim().split("\n"), [
+    video.url, "https://www.bilibili.com/opus/9876543210123456789",
+  ]);
+  assert.deepEqual([read(data), read(page)], initial);
+  write(page, initial[1].replace("旧稿", "手改未同步"));
+  assert.throws(() => update("--skip-existing-link-audit"));
+  assert.equal(read("requests.txt"), "");
+});

@@ -22,7 +22,7 @@
 
 每篇手记保存成一个 JSON，构建时生成公开的 `public/data/feed.json` 和完整 HTML。只放可公开的信息。更新脚本和生成器会拦下标题带 ASMR 或 ASRM 标记的视频。还需人工核对作品本身、作者和纪念事项。
 
-用[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)整理手记时，按技能说明预演候选并核对新旧链接。即使没有新稿，也要运行 `node skills/update-fufu-feed/scripts/update-feed.mjs`。退出码 2 表示有链接需要逐条复核。用浏览器检查可见正文和实际配图，避免把登录提示误判为原文下架。单独运行 `node skills/update-fufu-feed/scripts/verify-page.mjs` 可离线比对手记页和数据。
+用[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)整理手记时，按技能说明预演候选并核对新旧链接。即使没有新稿，也要按 Skill 核对本地数据和页面。每周三全量检查存量链接；其他日常更新使用 `node skills/update-fufu-feed/scripts/update-feed.mjs --skip-existing-link-audit`，仍检查新增候选的链接。退出码 2 表示有链接需要逐条复核。用浏览器检查可见正文和实际配图，避免把登录提示误判为原文下架。单独运行 `node skills/update-fufu-feed/scripts/verify-page.mjs` 可离线比对手记页和数据。
 
 上传前以目标版本为基线，逐条列出本次会新增、修改或移除的动态及纪念视频，附日期、原文链接和改动说明。等用户明确批准该批清单后，再推送或部署。
 

@@ -11,7 +11,7 @@
 - 「芙芙手记」可选活动、感谢、纯文字或带图的日常，以及独立写成的制作幕后。日常和幕后择优收录。原始 ASMR 投稿及其自动分享一律不收。拿不准的附原文链接和疑点先问用户，确认前不新增。
 - 动态摘录使用连续原句，不加 AI 点评。视频只收录有纪念意义的作品，保留原标题并填写非空的 `occasion`。具体标准与字段见[手记指南](doc/journal.md)。
 - 帮读者向日常留言板投稿时，先读[给芙芙留言](skills/submit-fufu-message/SKILL.md)。助手负责整理稿件，用日常用语带对方操作网页。
-- 更新芙芙动态时，按[更新芙芙动态](skills/update-fufu-feed/SKILL.md)选稿并运行 `node skills/update-fufu-feed/scripts/update-feed.mjs`。带候选文件运行也会全量检查。每次都要核对全部已有原文、图片、视频和封面链接，包括没有新增的情况。访问受限的结果需用浏览器复核。
+- 更新芙芙动态时，按[更新芙芙动态](skills/update-fufu-feed/SKILL.md)选稿并运行 `node skills/update-fufu-feed/scripts/update-feed.mjs`。每天查新并核对新增或变更的引用；存量链接按 Skill 每周三（北京时间）全量复核一次，即使当天没有新增。访问受限的结果需用浏览器复核。
 
 ## 找到应修改的源文件
 
