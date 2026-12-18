@@ -17,7 +17,7 @@ const json = text => JSON.parse(text.replace(/^\uFEFF/, ""));
 const read = file => readFile(file, "utf8");
 const feedPath = "public/data/feed.json";
 
-// 不以新稿候选为基线。上次尚未推送的增删、改图和同日换数也必须进入审批清单。
+// 不以新稿候选为基线。上次尚未推送的增删、改图和同日换数也必须进入发布清单。
 export function changes(before, after, key) {
   const index = rows => {
     const items = new Map();
@@ -136,7 +136,7 @@ async function main(args) {
   if (args.length === 2 && args[1] === "--range") return showRange(args[0]);
   if (args.length !== 1) throw new Error("用法为 node skills/update-fufu-feed/scripts/review-changes.mjs origin/main [--range]");
   const report = await review(args[0]);
-  console.log("本地待审清单，尚未批准或上传。基线 " + report.基线);
+  console.log("本地发布清单，尚未上传。基线 " + report.基线);
   for (const [label, group] of Object.entries(report)) {
     if (label === "基线") continue;
     if (Array.isArray(group)) {

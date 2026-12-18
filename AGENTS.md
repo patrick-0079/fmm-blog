@@ -35,7 +35,7 @@
 
 - 每条日常留言使用 `content/guestbook/<目录>/main.json`，同目录可放 Markdown 正文和图片。活动投稿按信册提交 TXT 文件，样式见[投稿说明](content/inbox/README.md)。维护者审核公开范围、出处、图片、作品链接和署名后再生成页面。保留正文转义、URL 检查和附件文件校验。
 - [wrangler.jsonc](wrangler.jsonc) 将 `public/` 设为静态目录，包含 `data/feed.json`。公开仓库里的源文件和投稿也可能被访问。`references/` 是 Git 忽略的本地参考目录。不要写入凭据、私人信息或尚未获准公开的素材。
-- 使用[更新芙芙动态](skills/update-fufu-feed/SKILL.md)时，先逐条列出待上传的新增、修改和移除条目，包括此前留在本地的变更，等用户批准这一批后再推送或部署。
+- 使用[更新芙芙动态](skills/update-fufu-feed/SKILL.md)时，先逐条核对待发布清单。维护者已授权的常规日更仅在全程无异常、验收通过并符合 Skill 第 6 步时自动推送；其他情况按 Skill 留在本地等审批。
 - 提交、推送和部署按用户授权范围执行。仅做本地检查可用 `npx wrangler deploy --dry-run`。不要为了预览修改域名或发布线上版本。
 
 ## 交付前
