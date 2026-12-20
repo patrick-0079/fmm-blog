@@ -24,7 +24,6 @@ git status --short --branch
 
 ```sh
 npm run build
-node skills/update-fufu-feed/scripts/verify-page.mjs
 git diff --check
 git diff -- public/index.html public/journal/index.html public/letters/
 git status --short --untracked-files=all
@@ -39,7 +38,7 @@ node --test
 npm run test:browser
 ```
 
-[目录扫描测试](../tests/content-store.test.mjs)和[生成器测试](../tests/render.test.mjs)覆盖原文、链接、日期、稿件限制、信册改名与撤回。[交互测试](../tests/interactions.test.mjs)检查路由、导航、动画、花笺和筛选。[浏览器测试](../scripts/check-browser.mjs)在独立端口运行，默认使用 Microsoft Edge，也可通过 `BROWSER_PATH` 指定 Chromium。测试会拦截远程请求，逐封核对生日来信的标题、时间与正文，另测历史记录和无脚本阅读。[留言助手测试](../skills/submit-fufu-message/tests/)和[动态助手测试](../skills/update-fufu-feed/tests/)分别验证投稿、选稿、写入和页面一致性。
+[目录扫描测试](../tests/content-store.test.mjs)和[生成器测试](../tests/render.test.mjs)覆盖原文、链接、日期、稿件限制、信册改名与撤回。[交互测试](../tests/interactions.test.mjs)检查路由、导航、动画、花笺和筛选。[浏览器测试](../scripts/check-browser.mjs)在独立端口运行，默认使用 Microsoft Edge，也可通过 `BROWSER_PATH` 指定 Chromium。测试会拦截远程请求，逐封核对生日来信的标题、时间与正文，另测历史记录和无脚本阅读。[留言助手测试](../skills/submit-fufu-message/tests/)验证投稿。离线核对工具只读取本地文件，不承担 B 站取数或原文查验。
 
 下列 PowerShell 命令检查站点、技能与测试脚本的语法。它不会执行页面逻辑。
 

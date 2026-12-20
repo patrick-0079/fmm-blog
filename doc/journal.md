@@ -20,9 +20,9 @@
 
 摘录使用连续原句，不加 AI 点评。对照原动态的可见正文，尤其核对感谢对象的 `@昵称`、换行和标点。纯文本导出可能漏掉作为链接显示的昵称。
 
-每篇手记保存成一个 JSON，构建时生成公开的 `public/data/feed.json` 和完整 HTML。只放可公开的信息。更新脚本和生成器会拦下标题带 ASMR 或 ASRM 标记的视频。还需人工核对作品本身、作者和纪念事项。
+每篇手记保存成一个 JSON，构建时生成公开的 `public/data/feed.json` 和完整 HTML。只放可公开的信息。生成器会拦下标题带 ASMR 或 ASRM 标记的视频。还需人工核对作品本身、作者和纪念事项。
 
-用[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)整理手记时，按技能说明预演候选并核对新旧链接。即使没有新稿，也要按 Skill 核对本地数据和页面。每周三全量检查存量链接；其他日常更新使用 `node skills/update-fufu-feed/scripts/update-feed.mjs --skip-existing-link-audit`，仍检查新增候选的链接。退出码 2 表示有链接需要逐条复核。用浏览器检查可见正文和实际配图，避免把登录提示误判为原文下架。单独运行 `node skills/update-fufu-feed/scripts/verify-page.mjs` 可离线比对手记页和数据。
+用[更新芙芙动态](../skills/update-fufu-feed/SKILL.md)时，用云端浏览器核对账号、原文、图片和投稿，手工整理后本地构建并验收。每日验证新增或变更引用，周三复核存量；不可把页面空白或登录提示当成下架。
 
 上传前以目标版本为基线，逐条列出本次会新增、修改或移除的动态及纪念视频，附日期、原文链接和改动说明。经维护者授权且所有检查最终通过（含重试恢复）、验收通过的常规日更可按 Skill 第 6 步直接推送到 main；其他情况先发清单，等用户明确批准。
 
@@ -68,14 +68,13 @@
 
 ```sh
 node scripts/render-feed.mjs
-node skills/update-fufu-feed/scripts/verify-page.mjs
 git status --short -- content/journal public/data/feed.json public/journal/index.html
 git diff -- content/journal public/data/feed.json public/journal/index.html
 ```
 
 1. [生成器](../scripts/render-feed.mjs)按发布时间从新到旧排列，使用北京时间生成日期和 `data-month`。例如 `2026-05-31T16:00:00Z` 归到 6 月。检查原始时区和公历日期，尤其注意跨月条目。
 2. 卡片在 [Journal.jsx](../src/Journal.jsx) 中维护，样式见 [journal.css](../public/journal.css)。预渲染时会写入唯一一对 `<!-- feed:start -->` 和 `<!-- feed:end -->`，供独立核对。
-3. `verify-page.mjs` 对比目录内容与快照，逐卡检查原文、配图和链接。`#entry-count` 与 `#feed-collected` 分别显示总数和整理日。
+3. 对比目录内容与快照，并用浏览器逐卡查看原文、配图和链接。`#entry-count` 与 `#feed-collected` 分别显示总数和整理日。
 4. 同步交付数据和 HTML。`git diff` 不显示未跟踪文件的内容，首次新增时结合 `git status` 和文件本身检查。
 
 ### 验证手记交互

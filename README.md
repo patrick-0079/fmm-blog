@@ -40,7 +40,7 @@ npm run dev
 | 任务 | 编辑入口 | 单独更新与核对 |
 | --- | --- | --- |
 | 增加活动 | [活动目录](content/events/) 中每场一个 JSON | `npm run build` |
-| 每日记录账号数据 | [账号历史](content/account.json)，由[更新芙芙动态](skills/update-fufu-feed/SKILL.md)维护 | `node skills/update-fufu-feed/scripts/update-account.mjs --write` 后运行 `npm run build` |
+| 每日记录账号数据 | [账号历史](content/account.json)，由[更新芙芙动态](skills/update-fufu-feed/SKILL.md)维护 | 按 Skill 用浏览器采样，手工记录后运行 `npm run build` |
 | 收录动态或纪念视频 | [手记目录](content/journal/) 每篇一个 JSON，整理日与作者在 `_meta.json` | `node scripts/render-feed.mjs` |
 | 信册和投稿 | [信册目录](content/letters/) 每册一个目录，另有[日常留言](content/guestbook/)和[活动投稿](content/inbox/) | `node scripts/render-letters.mjs` |
 | 调整页面、花笺或桌宠 | [React 组件](src/)、[花笺脚本](src/card.js)、[桌宠组件](public/fufu-pet/pet.js) | `npm run build` |

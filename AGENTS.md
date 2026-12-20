@@ -11,14 +11,14 @@
 - 「芙芙手记」可选活动、感谢、纯文字或带图的日常，以及独立写成的制作幕后。日常和幕后择优收录。原始 ASMR 投稿及其自动分享一律不收。拿不准的附原文链接和疑点先问用户，确认前不新增。
 - 动态摘录使用连续原句，不加 AI 点评。视频只收录有纪念意义的作品，保留原标题并填写非空的 `occasion`。具体标准与字段见[手记指南](doc/journal.md)。
 - 帮读者向日常留言板投稿时，先读[给芙芙留言](skills/submit-fufu-message/SKILL.md)。助手负责整理稿件，用日常用语带对方操作网页。
-- 更新芙芙动态时，按[更新芙芙动态](skills/update-fufu-feed/SKILL.md)选稿并运行 `node skills/update-fufu-feed/scripts/update-feed.mjs`。每天查新并核对新增或变更的引用；存量链接按 Skill 每周三（北京时间）全量复核一次，即使当天没有新增。访问受限的结果需用浏览器复核。
+- 更新芙芙动态时，按[更新芙芙动态](skills/update-fufu-feed/SKILL.md)使用 Dot 云端浏览器采集、选稿和核验。存量链接按 Skill 每周三（北京时间）复核；手工整理后本地构建并用浏览器验收。
 
 ## 找到应修改的源文件
 
 | 变更 | 从哪里改 | 需要运行的命令 |
 | --- | --- | --- |
 | 手记、作者及整理日期 | `content/journal/`，每篇一个 JSON，作者与日期在 `_meta.json` | `node scripts/render-feed.mjs` |
-| 首页粉丝、获赞、投稿与曲线 | `content/account.json`，按北京时间每日一条。每日执行更新芙芙动态时，无新稿也要处理 | `node skills/update-fufu-feed/scripts/update-account.mjs --write` 后运行 `npm run build` |
+| 首页粉丝、获赞、投稿与曲线 | `content/account.json`，按北京时间每日一条。每日执行更新芙芙动态时，无新稿也要处理 | 按 Skill 用浏览器取得精确读数，手工记录后运行 `npm run build` |
 | 活动纪事 | `content/events/`，每场一个 JSON | `npm run build` |
 | 日常留言、信册、投稿 | `content/guestbook/`、`content/letters/<slug>/`、`content/inbox/` | `node scripts/render-letters.mjs` |
 | 组件、导航、元信息、路由、构建 | `src/`、`scripts/`、`wrangler.jsonc` | `npm run build` |
@@ -41,5 +41,5 @@
 ## 交付前
 
 1. 按改动运行上表中的生成器，核对源数据和生成的 HTML。若生成区已有需要保留的手改，先在临时副本验证。仅改文档时核对相对链接、命令和示例即可。
-2. 用 `node --check <文件路径>` 检查改过的 JS 或 MJS，用 `npm run build` 检查 JSX。运行 `node --test` 和 `npm run test:browser`。常规芙芙手记更新、补录和账号采样按[手记更新 Skill](skills/update-fufu-feed/SKILL.md)做本地构建与页面验收，跳过 Wrangler。其他需要 Worker 验证的改动，在仓库根目录运行 `npx wrangler dev`，按[验证清单](doc/operations.md)检查相关页面与交互。
+2. 用 `node --check <文件路径>` 检查改过的 JS 或 MJS，用 `npm run build` 检查 JSX。代码变更运行 `node --test` 和 `npm run test:browser`。常规芙芙手记更新、补录和账号采样按[手记更新 Skill](skills/update-fufu-feed/SKILL.md)做本地构建和云端浏览器页面验收，跳过 Wrangler。其他需要 Worker 验证的改动，在仓库根目录运行 `npx wrangler dev`，按[验证清单](doc/operations.md)检查相关页面与交互。
 3. 运行 `git diff --check`、`git status --short`，检查新增文件、生成结果和无关差异。行为、数据格式或命令有变动时，同步对应文档。交付时说明验证结果与未覆盖项。
