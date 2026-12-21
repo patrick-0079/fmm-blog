@@ -1,0 +1,202 @@
+/* 沿用默认皮肤的三段滚动动效，图片和版式只在首页生效。 */
+[data-skin="christmas-2026"] .home {
+  & .arrangement { container-type: inline-size; }
+  & .chapter-link { color: var(--rose); }
+  & .chapter-link:hover { color: var(--green); }
+
+  /* 暖冬手记。封面烫金和信封火漆共用一枚雪花。 */
+  & .diary {
+    background: var(--winter-paper), radial-gradient(ellipse at 72% 46%, #fff9e9, transparent 53%),
+      linear-gradient(115deg, #fff0da, #ffead7 65%, #f7d5bc);
+  }
+  & .hardback {
+    color: #ffdf95;
+    border-color: #244d40;
+    background:
+      linear-gradient(90deg, #143d32, #39715a 4%, #164334 7%, #74a282 8%, transparent 9%),
+      linear-gradient(125deg, #346e55, #154940 70%);
+    box-shadow: 0 2px #1f453a, -1px 7px #fff0cf, -2px 11px #244f3d, 0 26px 32px -10px #6c301946;
+  }
+  & .hardback::before {
+    border-color: #e8c780aa;
+    box-shadow: inset 0 0 0 3px #235443, inset 0 0 0 4px #e8c78055;
+    border-radius: 3%;
+  }
+  & .emboss { inset: 7% 9% 23% 8%; font-size: 6.7cqi; }
+  & .emboss .icon, & .seal .icon { display: none; }
+  & .emboss::before, & .seal::after {
+    content: "";
+    mask: url("snowflake.svg") center / contain no-repeat;
+    background: linear-gradient(#fff6be, #ffc96b);
+    aspect-ratio: 1;
+  }
+  & .emboss::before { width: 1.75em; margin-bottom: .2em; }
+  & .ribbon { background: linear-gradient(#7d2232, #d64a55 43%, #ac263e); }
+  & .snapshot {
+    top: 14%;
+    display: block;
+    aspect-ratio: auto;
+    background: #fffdfa;
+    box-shadow: 0 2px 3px #532a161a, 0 18px 28px -9px #532a164d;
+  }
+  & .snapshot::before {
+    width: 36%;
+    left: 32%;
+    height: 8%;
+    background: repeating-linear-gradient(52deg, #b63140cf 0 1cqi, #fff1d4eb 1cqi 2cqi);
+  }
+  & .snapshot img {
+    height: auto;
+    aspect-ratio: 1;
+    object-position: right center;
+    background: radial-gradient(ellipse, #fff7e9, #ffe3da 85%);
+  }
+  & .snapshot:has(img[hidden]) { display: grid; aspect-ratio: .88; }
+  & .snapshot span { display: block; translate: none; padding: 5% 7% 0 0; color: #963449; font-size: 3.8cqi; }
+  & .snapshot:not(:has(img[hidden]))::after {
+    content: "";
+    position: absolute;
+    right: -14%;
+    bottom: -7%;
+    width: 42%;
+    aspect-ratio: 128 / 72;
+    background: url("sprig.svg") center / contain no-repeat;
+    transform: rotate(-26deg);
+  }
+
+  /* 雪夜票根。海报和特辑共用远处的雪松与山坡。 */
+  & .theatre {
+    background: radial-gradient(ellipse at 27% 54%, #466ba3, transparent 56%),
+      linear-gradient(155deg, #132341, #1b3461 69%, #354e78);
+    color: #fff7df;
+  }
+  & .theatre::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: min(24%, 14vw);
+    background: url("snowfield.svg") bottom center / 100% 100% no-repeat;
+    opacity: .28;
+    pointer-events: none;
+  }
+  & .theatre h2, & .theatre .caption { color: #fffaee; }
+  & .theatre :is(.chapter-label, .chapter-link) { color: #ffda90; }
+  & .theatre .chapter-link:hover { color: white; }
+  & .spotlights {
+    inset: 0;
+    filter: none;
+    background: radial-gradient(circle at 24% 2%, #fff6da 0 1px, transparent 2px),
+      radial-gradient(circle at 41% 94%, #fffb 0 1px, transparent 2px);
+  }
+  & .spotlights::before {
+    left: 79%;
+    top: -10%;
+    width: 9%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    clip-path: none;
+    background: none;
+    transform: rotate(calc(8deg + 22deg * var(--remaining)));
+    box-shadow: -1.95cqi 1.25cqi #ffde9d;
+    filter: drop-shadow(0 0 10px #ffdc956b);
+  }
+  & .spotlights::after { display: none; }
+  & .ticket {
+    background-color: #fff4d7;
+    box-shadow: none;
+    mask: radial-gradient(circle at 82% 0, transparent 2.3cqi, black calc(2.3cqi + 1px)) top,
+      radial-gradient(circle at 82% 100%, transparent 2.3cqi, black calc(2.3cqi + 1px)) bottom;
+    mask-size: 100% 51%;
+    mask-repeat: no-repeat;
+  }
+  & .ticket::before, & .ticket::after { display: none; }
+  & .theatre .arrangement { filter: drop-shadow(0 14px 14px #06122d45); }
+  & .stage {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    margin: 3%;
+    border-radius: 1%;
+    background: url("snowfield.svg") center bottom / 100% 38% no-repeat,
+      radial-gradient(circle at 9% 18%, #fff8dc 0 .26cqi, transparent .33cqi),
+      radial-gradient(circle at 43% 10%, #fff8dc 0 .24cqi, transparent .32cqi),
+      radial-gradient(ellipse at 70% 75%, #b5bee7, transparent 62%),
+      linear-gradient(#142850 0%, #38568f 62%, #8daee4);
+  }
+  & .stage img {
+    position: absolute;
+    width: 54%;
+    height: auto;
+    aspect-ratio: 1;
+    right: 1%;
+    bottom: 7%;
+    object-position: center;
+  }
+  & .ticket-title {
+    position: absolute;
+    inset: 0 52% 12% 5%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 2cqi;
+    color: #fff3cc;
+    font-size: 3.3cqi;
+    white-space: nowrap;
+  }
+  & .ticket-title .autograph {
+    position: static;
+    width: 85%;
+    height: auto;
+    transform: rotate(-5deg);
+    stroke: #fff2c5;
+    stroke-width: 4;
+    filter: none;
+  }
+  & .stage:has(img[hidden])::after { display: none; }
+  & .stage:has(img[hidden]) .ticket-title { inset-inline: 24%; }
+  & .stub {
+    color: #fff1c9;
+    border-color: #d6a45f;
+    background: linear-gradient(100deg, #bb414e, #96263d);
+    font-size: 4.8cqw;
+    white-space: nowrap;
+  }
+  & .stub .spark { color: #ffdc8d; }
+  & .twinkles .spark { color: #ffdf93; }
+  @media (prefers-reduced-motion: no-preference) {
+    &.motion-on .twinkles .spark { animation: winter-glint 3.6s ease-in-out infinite; }
+    &.motion-on .twinkles .spark:nth-child(even) { animation-delay: -1.8s; }
+    &.motion-on .twinkles .spark:nth-child(3) { animation-delay: -.9s; }
+  }
+
+  /* 圣诞邮局。条纹信纸、雪松邮票和酒红色信封。 */
+  & .post {
+    color: var(--teal);
+    background: var(--winter-paper), radial-gradient(ellipse at 76% 56%, #fffdf4, transparent 54%),
+      linear-gradient(128deg, #fffaf0, #edf2e4 58%, #d5e7dc);
+  }
+  & .envelope { background: #7e1932; box-shadow: 0 2px 4px #4923121c, 0 28px 35px -10px #43152442; }
+  & .flap { background: linear-gradient(#9e273d, #c54853); }
+  & .folds { background: linear-gradient(120deg, #dc5362, #96213d); }
+  & .folds::before { background: linear-gradient(52deg, #8c223d, #d64454); }
+  & .folds::after { background: linear-gradient(#d84e5a, #b12d45); }
+  & .letter-paper {
+    background: repeating-linear-gradient(56deg, #b13546 0 1.7cqi, #fff6da 1.7cqi 3.4cqi, #236551 3.4cqi 5.1cqi, #fff6da 5.1cqi 6.8cqi) top / 100% 2.6% no-repeat,
+      repeating-linear-gradient(#fffaf0 0 16%, #e4d4b6 16% 16.4%);
+    padding: 9% 8%;
+    color: var(--green);
+    font-size: 6cqi;
+  }
+  & .letter-paper .stamp { position: absolute; right: 2%; top: 6%; width: 36%; height: auto; }
+  & .seal {
+    color: #873014;
+    background: linear-gradient(36deg, #d99243, #ffe3a4);
+    box-shadow: inset 0 0 0 .45cqi #fee4ac, inset 0 0 0 .9cqi #ca863e, 0 .8cqi 1cqi #6f112d80;
+  }
+  & .seal::after { width: 66%; background: #8b4024; }
+}
+@keyframes winter-glint {
+  0%, 100% { opacity: .48; scale: .8; }
+  50% { opacity: 1; scale: 1.08; }
+}

@@ -8,6 +8,16 @@ export const defaultSkin = {
   mountHome,
   preview: base + "favicon.svg",
   icon: base + "favicon.svg",
+  chapters: {
+    diary: {
+      photo: "https://i0.hdslb.com/bfs/new_dyn/cd9a7f1fc664cce2c6d02da6330e51a83546844953054084.png@720w.webp",
+      caption: "Nemu · 2026.12.07",
+    },
+    theatre: {
+      poster: "https://i0.hdslb.com/bfs/new_dyn/093c02a8c09939096813af7c5647e7793546844953054084.jpg@720w.webp",
+    },
+    post: {},
+  },
   images: {
     portrait: base + "images/nemu-portrait.webp",
     mailbox: base + "images/waiting-fox.webp",
@@ -32,7 +42,16 @@ export const skins = {
     ...defaultSkin,
     name: "2026圣诞皮肤", description: "暖冬手记",
     icon: winter + "favicon.svg", preview: winter + "nemu.webp",
-    styles: { [winter + "theme.css"]: [], [winter + "special.css"]: ["christmas-2026"] },
+    chapters: {
+      diary: { photo: winter + "nemu.webp", caption: "Sweet December" },
+      theatre: { poster: winter + "nemu.webp", subtitle: "Winter Memories" },
+      post: { stamp: winter + "stamp.svg" },
+    },
+    styles: {
+      [winter + "theme.css"]: [],
+      [winter + "chapters.css"]: ["home"],
+      [winter + "special.css"]: ["christmas-2026"],
+    },
   },
 };
 

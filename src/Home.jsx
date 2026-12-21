@@ -5,6 +5,7 @@ import { AccountStats } from "./AccountStats.jsx";
 
 export function Home({ data, ready, season }) {
   useEffect(season.pack.mountHome, [season.pack.mountHome]);
+  const { chapters } = season.pack;
   return <main id="main">
     <section className="intro" aria-labelledby="nemu-title">
       <HomePattern/>
@@ -35,7 +36,7 @@ export function Home({ data, ready, season }) {
           <p className="caption">从初次见面的自我介绍，到给新贝斯打招呼。翻翻芙芙在直播间外写下的小事。</p>
           <a className="chapter-link" href="/journal/#entries">读芙芙的动态 <Icon name="arrow"/></a>
         </div>
-        <JournalDesk/>
+        <JournalDesk {...chapters.diary}/>
       </div>
     </section>
 
@@ -47,7 +48,7 @@ export function Home({ data, ready, season }) {
           <p className="caption">跨年满月回、生日回、新衣纪念回。循着节目单和海报，回到一起守候开播的夜晚。</p>
           <a className="chapter-link" href="/events/">回顾活动 <Icon name="arrow"/></a>
         </div>
-        <TheatreTicket/>
+        <TheatreTicket {...chapters.theatre}/>
       </div>
     </section>
 
@@ -59,7 +60,7 @@ export function Home({ data, ready, season }) {
           <p className="caption">一句晚安、一幅画，或是一封写了很久的信。把你想对芙芙说的话，寄到这里。</p>
           <a className="chapter-link" href="/letters/">打开信箱 <Icon name="arrow"/></a>
         </div>
-        <Envelope/>
+        <Envelope {...chapters.post}/>
       </div>
     </section>
   </main>;

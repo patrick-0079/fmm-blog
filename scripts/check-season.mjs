@@ -27,6 +27,40 @@ async function checkHat(page, expected) {
   assert.ok(await page.locator("fufu-pet .torso[src$='/default/fufu-pet/body.webp']").isVisible());
 }
 
+async function checkChapters(page, winter) {
+  const chapters = page.locator(".chapter");
+  const decorated = await page.evaluate(() => [
+    getComputedStyle(document.querySelector(".intro-pattern")).backgroundImage.includes("ornaments.svg"),
+    getComputedStyle(document.querySelector("footer"), "::before").backgroundImage.includes("knit.svg"),
+  ]);
+  assert.deepEqual(decorated, [winter, winter]);
+  assert.deepEqual(await chapters.locator(".chapter-link").evaluateAll(links =>
+    links.map(link => link.getAttribute("href"))), ["/journal/#entries", "/events/", "/letters/"]);
+  assert.equal(await chapters.locator(".ticket-title, .stamp").count(), winter ? 2 : 0);
+  for (const selector of [".snapshot img", ".stage img"]) {
+    const photo = chapters.locator(selector);
+    if (winter) assert.equal(await photo.getAttribute("src"), "/skins/christmas-2026/nemu.webp");
+    else assert.match(await photo.getAttribute("src"), /^https:\/\/i0\.hdslb\.com\//);
+  }
+  if (!winter) return;
+  for (const chapter of await chapters.all()) {
+    await chapter.scrollIntoViewIfNeeded();
+    const art = chapter.locator(".arrangement img");
+    await art.evaluate(img => img.decode());
+    assert.ok(await art.isVisible());
+  }
+  assert.ok(await chapters.locator(".stub").evaluate(el =>
+    el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), "票根文字不得溢出");
+}
+
+async function checkDecorMotion(page, active) {
+  const animations = await page.evaluate(() => [".intro-pattern", ".petal", ".twinkles .spark"].map(selector => {
+    const el = document.querySelector(selector);
+    return el ? getComputedStyle(el).animationName : "none";
+  }));
+  assert.deepEqual(animations, active ? ["winter-sway", "winter-snow", "winter-glint"] : ["none", "none", "none"]);
+}
+
 async function checkTimeDialog(page) {
   const trigger = launch(page);
   const dialog = machine(page);
@@ -167,8 +201,11 @@ export async function checkSeason(browser, origin) {
   await pet.waitFor();
   const standing = await pet.boundingBox();
   await checkHat(page, false);
+  await checkChapters(page, false);
   await choose(page, "2026圣诞皮肤");
   await checkHat(page, true);
+  await checkChapters(page, true);
+  await checkDecorMotion(page, false);
   assert.deepEqual(await pet.boundingBox(), standing, "圣诞帽不改变原桌宠的尺寸和位置");
   const sheet = await page.evaluate(async () => {
     const illustration = new Image();
@@ -178,6 +215,12 @@ export async function checkSeason(browser, origin) {
   });
   assert.equal(sheet[0], 3 * sheet[1], "首页和贺卡的三幅插图应各占一格");
   await other.locator("html[data-skin=christmas-2026]").waitFor();
+  const ornaments = await other.locator(".collection-cover .heading-line").evaluate(el => {
+    const style = getComputedStyle(el, "::after");
+    return [style.backgroundImage, style.animationName];
+  });
+  assert.match(ornaments[0], /ornaments\.svg/);
+  assert.equal(ornaments[1], "none", "减少动态效果时挂饰应静止");
   await other.goto(origin + holiday);
   await ready(other);
   assert.equal(await other.locator(".present, .card-fields, canvas").count(), 0);
@@ -187,6 +230,7 @@ export async function checkSeason(browser, origin) {
   await choose(other, "默认皮肤");
   await page.locator("html[data-skin=default]").waitFor();
   await checkHat(page, false);
+  await checkChapters(page, false);
   assert.deepEqual(await pet.boundingBox(), standing);
   await pet.click();
   await page.locator("fufu-pet .pet-hide").click();
@@ -214,6 +258,7 @@ export async function checkSeason(browser, origin) {
   assert.equal(await machine(page).locator("#journey").inputValue(), christmas.from);
   await machine(page).getByRole("button", { name: "关闭时光机弹窗" }).click();
   await page.locator(".special-ticket").waitFor();
+  await checkChapters(page, true);
   assert.equal(await page.locator(".stat-line").innerText(), counts);
   await page.locator(".special-ticket").click();
   await page.locator(".present").first().waitFor();
@@ -256,6 +301,12 @@ export async function checkSeason(browser, origin) {
   await tree.locator(".brand").click();
   await tree.locator(".special-ticket").waitFor();
   await checkHat(tree, true);
+  await checkChapters(tree, true);
+  await checkDecorMotion(tree, true);
+  await tree.locator("#toggle-motion").click();
+  await checkDecorMotion(tree, false);
+  await tree.locator("#toggle-motion").click();
+  await checkDecorMotion(tree, true);
   const delayed = await open(end, holiday);
   await delayed.locator(".present").first().waitFor();
   await end.close();
@@ -292,5 +343,5 @@ export async function checkSeason(browser, origin) {
   await privatePage.locator(".present").first().waitFor();
   await blocked.close();
   assert.deepEqual(errors, []);
-  console.log("跨零点会话、常用皮肤同步、时光机弹窗与标签隔离、礼物、桌宠圣诞帽及两种 PNG 逐像素核对通过");
+  console.log("跨零点会话、常用皮肤同步、首页三张卡片与装饰动效、时光机弹窗与标签隔离、礼物、桌宠圣诞帽及两种 PNG 逐像素核对通过");
 }

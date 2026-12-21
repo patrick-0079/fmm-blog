@@ -1,10 +1,4 @@
 export function mountHome() {
-  for (const image of document.querySelectorAll(".arrangement img")) {
-    const fallback = () => { image.hidden = true; };
-    image.addEventListener("error", fallback, { once: true });
-    if (image.complete && !image.naturalWidth) fallback();
-  }
-
   const intro = document.querySelector(".intro");
   const breeze = intro.querySelector(".petals");
   const chapters = [...document.querySelectorAll(".chapter")];

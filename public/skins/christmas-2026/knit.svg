@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="22" viewBox="0 0 144 22">
+  <defs>
+    <path id="branch" d="M0 0v-9m-3 1 3 3 3-3"/>
+    <path id="tree" d="M0 2-6 8-3 8-8 13-5 13-10 18H10L5 13H8L3 8H6Z M-1 18v3h2v-3Z"/>
+    <path id="diamond" d="M0 6 5 11 0 16-5 11Z"/>
+  </defs>
+  <g fill="#377159">
+    <use href="#tree" x="54"/><use href="#tree" x="126"/>
+  </g>
+  <g fill="#d4a259">
+    <use href="#diamond" x="36"/><use href="#diamond" x="72"/><use href="#diamond" x="108"/>
+  </g>
+  <path d="m-4 11 4-4 4 4-4 4zm144 0 4-4 4 4-4 4z" fill="#d4a259"/>
+  <g transform="translate(18 11)" stroke-width="2" stroke="#b94746" fill="none">
+    <use href="#branch"/><use href="#branch" transform="rotate(90)"/><use href="#branch" transform="rotate(180)"/><use href="#branch" transform="rotate(270)"/>
+    <path d="M-5-5 5 5m0-10L-5 5"/>
+  </g>
+  <path fill="#b94746" d="m90 19-9-9V6h2V4h5v2h4V4h5v2h2v4z"/>
+</svg>

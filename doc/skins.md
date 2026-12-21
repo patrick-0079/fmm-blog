@@ -32,7 +32,9 @@
 
 - [清单](../src/skins.js)管理名称、预览图、站点图标、装饰图、首页动画、桌宠和样式。默认包的[静态目录](../public/skins/default/)收纳全站样式、字体、图片和桌宠，需编译的[图标、首页装饰和动画](../src/skins/default/)随 React 打包。周年海报、内容原图、投稿和花笺自身的信纸保持原样。
 - 新增皮肤时在 `skins` 中注册稳定的 ID，继承默认项并按需覆盖。样式清单中空数组表示全站，其他数组填写生效页面的 `kind`。主题样式限定在自己的 `[data-skin]` 下，避免离开后仍影响其他页面。[预渲染](../scripts/prerender.mjs)和[站内切换](../src/client.jsx)都使用 `styleMedia`。页面以默认外观和可阅读的说明预渲染。
-- [2026圣诞皮肤](../public/skins/christmas-2026/)的 [theme.css](../public/skins/christmas-2026/theme.css)负责暖冬手记。开放的特辑加 `data-night` 并使用 [special.css](../public/skins/christmas-2026/special.css) 的星光雪夜。两种场景都只给原版桌宠戴上圣诞帽。窄屏贺卡编辑区进入视野时暂时让桌宠避开。
+- 首页三张大卡片共用[栏目文案和链接](../src/Home.jsx)。皮肤清单的 `chapters` 分别提供手记照片与题字、活动票根海报和来信邮票。[装饰组件](../src/skins/default/HomeDecor.jsx)负责排版和图片加载失败的处理。换肤时沿用原来的滚动进度和暂停状态。
+- [2026圣诞皮肤](../public/skins/christmas-2026/)的 [theme.css](../public/skins/christmas-2026/theme.css)负责暖冬手记，[chapters.css](../public/skins/christmas-2026/chapters.css) 只在首页生效。开放的特辑加 `data-night` 并使用 [special.css](../public/skins/christmas-2026/special.css) 的星光雪夜。两种场景都只给原版桌宠戴上圣诞帽。窄屏贺卡编辑区进入视野时暂时让桌宠避开。
+- 首页右下角的「暂停首页动画」同时控制飘雪、挂饰和票根星光。手记、活动和来信页的挂饰只在进入时轻摆一次。系统开启「减少动态效果」后，这些装饰保持静止。
 - 增加限时活动时同步核对 [时间区间](../src/season.js)、[路由](../src/router.js)、[页面注册](../src/App.jsx)、[元信息](../src/meta.json)、[构建入口](../scripts/build.mjs)和时光机快捷入口。不要在各个页面单独读取当前时间。
 
 ## 树与贺卡

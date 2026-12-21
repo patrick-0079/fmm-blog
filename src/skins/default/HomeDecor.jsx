@@ -18,37 +18,48 @@ export function Autograph() {
   </svg>;
 }
 
-export function JournalDesk() {
+// 预渲染的照片可能在水合前加载失败。切换皮肤后，新图单独判断是否显示。
+function ChapterImage({ src }) {
+  return <img key={src} referrerPolicy="no-referrer" src={src} width="720" height="405" loading="lazy" alt=""
+    ref={image => { if (image?.complete && !image.naturalWidth) image.hidden = true; }}
+    onError={event => { event.currentTarget.hidden = true; }}/>;
+}
+
+export function JournalDesk({ photo, caption }) {
   return <div className="arrangement" aria-hidden="true">
     <div className="hardback">
       <span className="ribbon"></span>
       <div className="emboss"><Icon name="flower"/><i lang="en">Nemu</i></div>
     </div>
     <div className="snapshot">
-      <img referrerPolicy="no-referrer" src="https://i0.hdslb.com/bfs/new_dyn/cd9a7f1fc664cce2c6d02da6330e51a83546844953054084.png@720w.webp" width="720" height="405" loading="lazy" alt=""/>
-      <span lang="en">Nemu · 2026.12.07</span>
+      <ChapterImage src={photo}/>
+      <span lang="en">{caption}</span>
     </div>
   </div>;
 }
 
-export function TheatreTicket() {
+export function TheatreTicket({ poster, subtitle }) {
   return <div className="arrangement" aria-hidden="true">
     <div className="spotlights"></div>
     <div className="ticket">
-      <div className="stage"><img referrerPolicy="no-referrer" src="https://i0.hdslb.com/bfs/new_dyn/093c02a8c09939096813af7c5647e7793546844953054084.jpg@720w.webp" width="720" height="405" alt="" loading="lazy"/></div>
+      <div className="stage">
+        {subtitle && <div className="ticket-title" lang="en"><Autograph/><i>{subtitle}</i></div>}
+        <ChapterImage src={poster}/>
+      </div>
       <span className="stub" lang="en"><span className="spark"></span>Nemu Live<span className="spark"></span></span>
     </div>
     <div className="twinkles"><span className="spark"></span><span className="spark"></span><span className="spark"></span><span className="spark"></span></div>
   </div>;
 }
 
-export function Envelope() {
+export function Envelope({ stamp }) {
   return <div className="arrangement" aria-hidden="true">
     <div className="envelope">
       <div className="flap"></div>
       <div className="letter-paper">
         <span lang="en">To Nemu</span>
-        <svg className="icon" viewBox="0 0 24 24"><path d="M12 21C-9 8 7-1 12 8c6-9 21 0 0 13Z"/></svg>
+        {stamp ? <img className="stamp" src={stamp} alt="" loading="lazy"/> :
+          <svg className="icon" viewBox="0 0 24 24"><path d="M12 21C-9 8 7-1 12 8c6-9 21 0 0 13Z"/></svg>}
       </div>
       <div className="folds"></div>
       <span className="seal"><Icon name="flower"/></span>

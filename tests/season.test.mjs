@@ -57,6 +57,11 @@ test("皮肤清单、圣诞帽和贺卡资源均在本地", () => {
   assert.deepEqual(Object.values(cards).map(card => card.column), [0, 1, 2]);
   const assets = [...Object.keys(styles), illustration, winter + "tree.svg", winter + "snowfield.svg", winter + "santa-hat.svg",
     ...Object.keys(fonts).flatMap(id => [winter + "fonts/" + id + ".woff2", winter + "fonts/" + id + "-OFL.txt"])];
+  const { diary, theatre, post } = skins["christmas-2026"].chapters;
+  assert.equal(diary.photo, illustration);
+  assert.equal(theatre.poster, illustration);
+  assert.deepEqual(styles[winter + "chapters.css"], ["home"]);
+  assets.push(post.stamp, ...["snowflake", "sprig", "ornaments", "paper", "knit"].map(name => winter + name + ".svg"));
   for (const skin of Object.values(skins)) {
     assets.push(skin.icon, skin.preview, ...Object.values(skin.pet), ...Object.values(skin.images));
   }

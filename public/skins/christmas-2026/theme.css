@@ -7,11 +7,26 @@
   --ink: #3d352d;
   --line: #e4d4b9;
   --muted: #735d44;
+  --winter-paper: url("paper.svg") center top / 320px 222px repeat;
+  --winter-tape: repeating-linear-gradient(50deg, #b23949ad 0 5px, #ffefd9db 5px 10px);
 }
 [data-skin="christmas-2026"] {
   & fufu-pet::part(headwear) { background: url("santa-hat.svg") center / contain no-repeat; }
-  & body { background: var(--paper); }
+  & body { background: var(--winter-paper) var(--paper); }
   & .masthead, & footer { background: #fffaf0; border-color: #d7b87e80; }
+  & .masthead {
+    background-image: repeating-linear-gradient(55deg, #b9414c 0 9px, transparent 9px 14px, #437862 14px 23px, transparent 23px 28px);
+    background-size: 100% 3px;
+    background-repeat: no-repeat;
+  }
+  & footer::before {
+    content: "";
+    display: block;
+    height: 16px;
+    margin-top: 12px;
+    background: url("knit.svg") center / auto 100% repeat-x;
+    opacity: .82;
+  }
   & .brand-mark { background: var(--green); box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 4px #e6c280; }
   & .brand-mark::after { content: ""; position: absolute; background: url("sprig.svg") center/contain no-repeat; inset: -11px -20px auto auto; width: 38px; height: 24px; transform: rotate(-22deg); }
   & .brand-type strong, & .masthead nav a[aria-current], & .section-head :is(h1,h2), & .chapter h2, & .profile-heading h2 { color: var(--green); }
@@ -19,12 +34,62 @@
   & .masthead nav a:hover, & .section-head .icon, & .chapter-label, & .footer-inner .icon, & .entry-read { color: var(--rose); }
   & .space-link { background: #fffdf5; border-color: #d2b780; color: var(--green); }
   & .heading-line { position: relative; min-width: 0; background: linear-gradient(to right, #dfa95a, #e3c58a66); }
+  & .heading-line::after, & .entry-dateline::after {
+    content: "";
+    display: block;
+    width: min(18px, 100%);
+    aspect-ratio: 1;
+    background: #c38b3b;
+    mask: url("snowflake.svg") center / contain no-repeat;
+  }
+  & .heading-line::after { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
+  & .entry-dateline .icon { display: none; }
+  & .entry-dateline::after { margin-top: 5px; background: var(--rose); }
+  & .entry-dateline, & .event time { color: var(--green); background-color: #e9f0e5; }
+  & .event[data-kind="节日企划"] time { color: #932e38; background-color: #f9e6dd; }
+  & .wish::before, & .tape, & .event-art::after { background: var(--winter-tape); }
+  & .wish:nth-child(even)::before, & .event:nth-child(even) .event-art::after {
+    background: repeating-linear-gradient(50deg, #2b6a52a6 0 5px, #ffefd9db 5px 10px);
+  }
+  & .profile::before {
+    content: "";
+    position: absolute;
+    width: 68px;
+    height: 16px;
+    background: var(--winter-tape);
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-5deg);
+  }
+  /* 把吊绳接到页眉下方。短标题线随剩余空间缩小挂饰。 */
+  & .collection-cover { --cover-gap: clamp(24px, 4vw, 38px); margin-top: var(--cover-gap); }
+  & .reading-layout { --cover-gap: 38px; margin-top: var(--cover-gap); }
+  @media (max-width: 620px) {
+    & .reading-layout { --cover-gap: 24px; }
+  }
+  & :is(.collection-cover,.entries) .heading-line {
+    --pendants: clamp(76px, 12vw, 112px);
+    background-size: max(0px, 100% - var(--pendants)) 100%;
+    background-repeat: no-repeat;
+  }
+  & :is(.collection-cover,.entries) .heading-line::after, & .intro-pattern {
+    background: url("ornaments.svg") top center / contain no-repeat;
+    aspect-ratio: 3 / 2;
+    transform-origin: center top;
+    pointer-events: none;
+  }
+  & :is(.collection-cover,.entries) .heading-line::after {
+    width: min(100%, var(--pendants));
+    mask: none;
+    top: calc(-21px - var(--cover-gap));
+    translate: none;
+  }
   & :is(.entry-card,.event,.album,.profile,.board,.letter-part,.wish,.growth,.celebration) { border-color: #e6d0aa; box-shadow: 0 4px 16px #82421809; }
   & .filters button[aria-pressed=true], & .primary-link, & .read-button { background: var(--green); border-color: var(--green); }
   & .intro {
     justify-items: start;
     padding-left: max(4vw, 50% - 620px);
-    background: linear-gradient(125deg, #fffcf4, #fff3e1);
+    background: var(--winter-paper), linear-gradient(125deg, #fffcf4, #fff3e1);
   }
   & .intro::before {
     content: "";
@@ -38,13 +103,24 @@
     background: url("nemu.webp") left center / 300% 100% no-repeat;
     pointer-events: none;
   }
-  & .intro-pattern { display: none; }
+  & .intro-pattern {
+    inset: -3px max(3%, 50% - 630px) auto auto;
+    width: min(19vw, 195px, 18svh);
+    transform: none;
+  }
+  & .intro-pattern > * { display: none; }
   & .welcome { width: min(46vw, 560px); }
   & .welcome h1 { font-size: clamp(60px, 7.6vw, 114px); }
   & .eyebrow { color: #865521; }
   & .invitation { color: var(--green); }
-  & .petal { width: calc(.4 * var(--size)); height: calc(.4 * var(--size)); background: #efd4a1; border-radius: 50%; box-shadow: none; }
-  & .petal:nth-child(n+6) { display: none; }
+  & .petal { width: calc(.4 * var(--size)); height: calc(.4 * var(--size)); background: #e6b264; border-radius: 50%; box-shadow: none; }
+  & .petal:nth-child(even) {
+    width: calc(var(--size) + 6px);
+    height: calc(var(--size) + 6px);
+    mask: url("snowflake.svg") center / contain no-repeat;
+    background: #d5a356;
+  }
+  & .petal:nth-child(n+10) { display: none; }
   & .special-ticket {
     position: relative;
     margin-top: 18px;
@@ -57,10 +133,6 @@
   }
   & .special-ticket::before { content: "✦"; color: #fbd888; }
   & .welcome-actions { margin-top: 18px; }
-  & .diary { background: linear-gradient(115deg, #fff8ea, #ffefd5); }
-  & .hardback { background-color: #245541; }
-  & .ribbon, & .seal { background-color: var(--rose); }
-  & .post { background: linear-gradient(110deg, #fff7ed, #fde4d9); }
   & .celebration::after { border-color: #c79349ba; }
   & .celebration .cover-kicker::before { content: "✦"; color: var(--rose); }
   @media (max-width: 970px) {
@@ -82,6 +154,7 @@
       width: var(--art-height);
       translate: -50% 0;
     }
+    & .intro-pattern { width: min(22vw, 126px); right: 2%; }
     & .welcome { width: 100%; }
     & .welcome h1 { font-size: clamp(43px, 13vw, 78px); }
     & .invitation { font-size: 14px; margin-top: 20px; }
@@ -89,5 +162,23 @@
     & .special-ticket { font-size: 15px; padding: 12px 25px; }
     & .stat-line > * { padding-inline: 11px; }
     & #toggle-motion { bottom: 13px; }
+  }
+}
+@keyframes winter-sway {
+  0%, 100% { rotate: 0; }
+  24% { rotate: 2.2deg; }
+  72% { rotate: -2.2deg; }
+}
+@keyframes winter-snow {
+  from { transform: translate(-3vw, -16vh) rotate(0); opacity: 0; }
+  26%, 66% { opacity: .64; }
+  53% { transform: translate(3vw, 10vh) rotate(65deg); }
+  to { transform: translate(0, 36vh) rotate(125deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin="christmas-2026"] {
+    & :is(.collection-cover,.entries) .heading-line::after { animation: winter-sway 4.4s ease-in-out; }
+    & .motion-on .intro-pattern { animation: winter-sway 7s ease-in-out infinite; }
+    & .motion-on .petal { animation-name: winter-snow; }
   }
 }
