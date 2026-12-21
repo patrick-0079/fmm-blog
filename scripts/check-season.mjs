@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { christmas } from "../src/season.js";
+import { christmas, simulationKey } from "../src/season.js";
 
 const holiday = christmas.path;
 const machine = page => page.getByRole("dialog", { name: "时光机", exact: true });
@@ -61,7 +61,7 @@ async function checkDecorMotion(page, active) {
   assert.deepEqual(animations, active ? ["winter-sway", "winter-snow", "winter-glint"] : ["none", "none", "none"]);
 }
 
-async function checkTimeDialog(page) {
+async function checkTimeDialog(page, limit) {
   const trigger = launch(page);
   const dialog = machine(page);
   const location = page.url();
@@ -72,6 +72,8 @@ async function checkTimeDialog(page) {
   const y = await page.evaluate(() => scrollY);
   const input = dialog.locator("#journey");
   const initial = await input.inputValue();
+  assert.equal(initial, limit);
+  assert.equal(await input.getAttribute("max"), limit);
   await input.fill("");
   assert.ok(await dialog.locator("[type=submit]").isDisabled());
   await input.fill(christmas.from);
@@ -186,14 +188,40 @@ export async function checkSeason(browser, origin) {
     return tab;
   }
   const early = await start("2026-12-19T23:59:59", 390);
-  const page = await open(early, "/");
-  assert.equal(await skin(page), "default");
-  const counts = await page.locator(".stat-line").innerText();
+  const before = await open(early, "/");
+  assert.equal(await skin(before), "default");
+  await before.evaluate(([key, value]) => sessionStorage.setItem(key, value), [simulationKey, christmas.replay]);
   await early.clock.setFixedTime(new Date("2026-12-20T00:00:00+08:00"));
-  await page.reload();
-  await ready(page);
-  assert.equal(await page.locator(".special-ticket").count(), 0);
-  const other = await open(early, "/events/");
+  await before.reload();
+  await ready(before);
+  assert.equal(await before.locator(".special-ticket, .simulation").count(), 0);
+  assert.equal(await before.evaluate(key => sessionStorage.getItem(key), simulationKey), null);
+  await launch(before).click();
+  const dialog = machine(before);
+  const input = dialog.locator("#journey");
+  assert.equal(await input.getAttribute("max"), "2026-12-18T23:59");
+  assert.equal(await dialog.locator(".journey-link").count(), 0);
+  for (const date of ["2026-12-19T00:00", christmas.from, christmas.replay]) {
+    await input.fill(date);
+    assert.ok(await input.evaluate(el => el.validity.rangeOverflow));
+    assert.equal(await input.getAttribute("aria-invalid"), "true");
+    assert.ok(await dialog.locator("[type=submit]").isDisabled());
+    assert.match(await dialog.getByRole("status").innerText(), /不能选择/);
+    await input.press("Enter");
+    assert.ok(await dialog.isVisible());
+    assert.equal(await before.evaluate(key => sessionStorage.getItem(key), simulationKey), null);
+  }
+  await input.fill("2026-12-18T23:59");
+  assert.ok(await dialog.locator("[type=submit]").isEnabled());
+  await before.keyboard.press("Escape");
+  const unopened = await open(early, holiday);
+  assert.equal(await unopened.locator(".present, .simulation, .clock-controls button").count(), 0);
+  await early.close();
+
+  const replay = await start("2027-01-01T00:01:00", 390);
+  const page = await open(replay, "/");
+  const counts = await page.locator(".stat-line").innerText();
+  const other = await open(replay, "/events/");
   assert.equal(await skin(other), "default");
   assert.equal(await other.locator(".special-ticket").count(), 0);
   await page.locator("[data-pet-restore]").click();
@@ -225,7 +253,7 @@ export async function checkSeason(browser, origin) {
   await ready(other);
   assert.equal(await other.locator(".present, .card-fields, canvas").count(), 0);
   assert.equal(await skin(other), "christmas-2026");
-  const saved = await early.storageState();
+  const saved = await replay.storageState();
   assert.equal(saved.cookies.find(c => c.name === "nemu-visit").expires, -1);
   await choose(other, "默认皮肤");
   await page.locator("html[data-skin=default]").waitFor();
@@ -234,7 +262,7 @@ export async function checkSeason(browser, origin) {
   assert.deepEqual(await pet.boundingBox(), standing);
   await pet.click();
   await page.locator("fufu-pet .pet-hide").click();
-  await checkTimeDialog(page);
+  await checkTimeDialog(page, "2026-12-31T23:59");
   assert.equal(await skin(page), "default");
   await launch(page).click();
   await page.locator("#journey").fill(christmas.from);
@@ -256,6 +284,7 @@ export async function checkSeason(browser, origin) {
   await page.bringToFront();
   await page.locator(".simulation .change-time").click();
   assert.equal(await machine(page).locator("#journey").inputValue(), christmas.from);
+  assert.equal(await machine(page).locator("#journey").getAttribute("max"), "2026-12-31T23:59");
   await machine(page).getByRole("button", { name: "关闭时光机弹窗" }).click();
   await page.locator(".special-ticket").waitFor();
   await checkChapters(page, true);
@@ -279,7 +308,24 @@ export async function checkSeason(browser, origin) {
   await page.locator(".simulation").waitFor();
   await page.locator(".masthead a[href='/events/']").click();
   await page.locator(".special-ticket").waitFor();
-  await early.close();
+  await replay.close();
+
+  const firstDay = await start("2026-12-20T18:00:00", 390);
+  const live = await open(firstDay, "/");
+  await launch(live).click();
+  await machine(live).getByRole("link", { name: "进入2026圣诞特辑" }).click();
+  await live.locator(".present").first().waitFor();
+  assert.equal(await live.locator(".simulation").count(), 0);
+  await launch(live).click();
+  await machine(live).locator("[type=submit]").click();
+  await live.locator(".simulation").waitFor();
+  assert.equal(await live.locator(".present").count(), 0);
+  await launch(live).click();
+  assert.equal(await machine(live).locator(".journey-link").count(), 0);
+  await live.keyboard.press("Escape");
+  await live.getByRole("button", { name: "退出时光机，进入特辑" }).click();
+  await live.locator(".present").first().waitFor();
+  await firstDay.close();
 
   const end = await start("2026-12-30T23:59:59", 1440);
   const tree = await open(end, holiday);
@@ -291,7 +337,7 @@ export async function checkSeason(browser, origin) {
   await tree.locator("fufu-pet .pet-handle").waitFor();
   await checkHat(tree, true);
   await tree.locator(".card-fields textarea").fill("在零点之前写下，零点之后送给你。");
-  await checkTimeDialog(tree);
+  await checkTimeDialog(tree, "2026-12-29T23:59");
   assert.equal(await tree.locator(".card-fields textarea").inputValue(), "在零点之前写下，零点之后送给你。");
   await end.clock.setFixedTime(new Date("2026-12-31T00:00:01+08:00"));
   assert.match(await choose(tree, "默认皮肤"), /活动结束后生效/);
@@ -343,5 +389,5 @@ export async function checkSeason(browser, origin) {
   await privatePage.locator(".present").first().waitFor();
   await blocked.close();
   assert.deepEqual(errors, []);
-  console.log("跨零点会话、常用皮肤同步、首页三张卡片与装饰动效、时光机弹窗与标签隔离、礼物、桌宠圣诞帽及两种 PNG 逐像素核对通过");
+  console.log("跨零点会话、常用皮肤同步、首页三张卡片与装饰动效、时光机日期限制与标签隔离、礼物、桌宠圣诞帽及两种 PNG 逐像素核对通过");
 }

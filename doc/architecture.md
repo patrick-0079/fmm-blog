@@ -16,9 +16,9 @@
 | `/letters/` | [Letters.jsx](../src/Letters.jsx)、[Guestbook.jsx](../src/Guestbook.jsx) | [来信生成器](../scripts/render-letters.mjs) 合并日常留言、活动投稿与信册，生成 `/data/letters.json` |
 | `/letters/<slug>/` | [Letters.jsx](../src/Letters.jsx) 中的 `Album` 与 `Reader` | 分组、锚点、随机拆信和续信 |
 | `/anniversary/` | [Anniversary.jsx](../src/Anniversary.jsx) | [card.js](../src/card.js) 在浏览器里绘制、导出花笺 |
-| `/christmas-2026/` | [Christmas.jsx](../src/christmas/Christmas.jsx) | 限时开放圣诞树和贺卡，关闭时保留日期、时光机和首页链接 |
+| `/christmas-2026/` | [Christmas.jsx](../src/christmas/Christmas.jsx) | 限时开放圣诞树和贺卡，活动前显示日期和首页链接，结束后可通过时光机重温 |
 
-[Season.jsx](../src/Season.jsx)提供全站共用的换肤和时光机弹窗。页脚、模拟时间栏和特辑关闭提示都可以打开时光机。开关弹窗保留当前页面、网址和浏览历史。
+[Season.jsx](../src/Season.jsx)提供全站共用的换肤和时光机弹窗。页脚、模拟时间栏和特辑结束提示都可以打开时光机。[日期校验](../src/season.js)统一限制输入、快捷入口和已保存的模拟时间，只允许选择本次访问日期之前的北京时间。开关弹窗保留当前页面、网址和浏览历史。
 
 ## 首页账号数据
 

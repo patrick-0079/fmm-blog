@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { test } from "node:test";
 import { routeOf } from "../src/router.js";
-import { beijingTime, resolveSeason, validTime } from "../src/season.js";
+import { beijingTime, canTravel, christmas, journeyLimit, resolveSeason, validTime } from "../src/season.js";
 import { skins, styles, winter } from "../src/skins.js";
 import { cards, fonts, formats, illustration, layoutCard, wrapLines } from "../src/christmas/card.js";
 
@@ -21,6 +21,36 @@ test("圣诞活动按北京时间包含 12 月 30 日全天，且仅在 2026 年
   }
 });
 
+test("时光机最晚到本次访问前一天的北京时间 23:59，跨年和闰日按日历计算", () => {
+  for (const [visit, limit] of [
+    ["2026-12-20T00:00", "2026-12-19T23:59"],
+    ["2027-01-01T23:59", "2026-12-31T23:59"],
+    ["2028-03-01T13:30", "2028-02-29T23:59"],
+    ["2027-03-01T09:00", "2027-02-28T23:59"],
+  ]) {
+    assert.equal(journeyLimit(visit), limit);
+    assert.equal(canTravel(limit, visit), true);
+    assert.equal(canTravel(visit.slice(0, 10) + "T00:00", visit), false);
+    assert.equal(canTravel(visit, visit), false);
+  }
+  assert.equal(canTravel(christmas.replay, "2026-12-25T23:59"), false);
+  assert.equal(canTravel(christmas.replay, "2026-12-26T00:00"), true);
+  assert.equal(canTravel(christmas.replay, undefined), false);
+  assert.equal(canTravel("2027-02-29T14:00", "2028-03-01T00:00"), false);
+});
+
+test("当天和未来的模拟时间既不能提早开启特辑，也不能提前结束活动", () => {
+  for (const [visit, simulation] of [
+    ["2026-12-19T23:59", christmas.from],
+    ["2026-12-19T23:59", christmas.replay],
+    ["2026-12-25T23:59", christmas.replay],
+    ["2026-12-25T12:00", christmas.until],
+  ]) {
+    assert.deepEqual(resolveSeason({ visit, simulation }), resolveSeason({ visit }));
+  }
+  assert.equal(resolveSeason({ visit: christmas.until, simulation: christmas.from }).open, true);
+});
+
 test("手选皮肤不能开特辑，临时自动皮肤不覆盖偏好，损坏的时间或旧皮肤回退", () => {
   const normal = "2027-05-22T12:10", holiday = "2026-12-25T20:30";
   const manual = resolveSeason({ visit: normal, preferred: "christmas-2026" });
@@ -30,7 +60,7 @@ test("手选皮肤不能开特辑，临时自动皮肤不覆盖偏好，损坏�
   assert.equal(replay.usual, "default");
   assert.equal(replay.open, true);
   assert.equal(replay.pack.name, "2026圣诞皮肤");
-  assert.equal(resolveSeason({ visit: holiday, simulation: normal, preferred: "default" }).id, "default");
+  assert.equal(resolveSeason({ visit: holiday, simulation: "2026-12-19T23:59", preferred: "default" }).id, "default");
   assert.equal(resolveSeason({ visit: normal, preferred: "toString" }).id, "default");
   assert.ok(validTime("2028-02-29T12:00"));
   for (const bad of ["2026-02-29T10:10", "2026-12-20", "2026-12-30T24:00", "2026-12-20T03:00Z", null, ""]) {

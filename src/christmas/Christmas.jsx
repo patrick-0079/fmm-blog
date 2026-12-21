@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Icon } from "../shared.jsx";
 import { winter } from "../skins.js";
+import { christmas } from "../season.js";
 import { CardEditor } from "./CardEditor.jsx";
 
 // 坐标对应 tree.svg 的 540 × 740 画布，灯泡和礼盒共用树上的金线。
@@ -92,6 +93,7 @@ function Tree() {
 }
 
 export function Christmas({ season, ready }) {
+  const ended = ready && season.visit >= christmas.until;
   if (!season.open) return <main id="main" className="wrap time-page">
     <div className="machine">
       <div className="clock-face"><Icon name="calendar"/><strong>2026.12.20 — 12.30</strong></div>
@@ -99,11 +101,13 @@ export function Christmas({ season, ready }) {
         <i lang="en">Nemu Journal　/　Christmas</i>
         <h1>2026圣诞特辑</h1>
         <p>{ready ? "当前时间不在特辑开放期内。" : "请启用 JavaScript 来查看限时特辑。"}特辑于北京时间 2026 年 12 月 20 日 00:00 开启，12 月 31 日 00:00 关闭。</p>
-        <p>把时光机调到圣诞节，就能回来拆礼物、写贺卡。</p>
+        {ended && <p>把时光机调到圣诞节，就能回来拆礼物、写贺卡。</p>}
         <div className="journey-row">
-          {ready && <button type="button" className="season-button" aria-haspopup="dialog" onClick={season.openMachine}>
+          {ended && <button type="button" className="season-button" aria-haspopup="dialog" onClick={season.openMachine}>
             <Icon name="clock"/>打开时光机
           </button>}
+          {season.simulated && !ended && season.visit >= christmas.from &&
+            <button type="button" className="season-button" onClick={() => season.travel(null)}>退出时光机，进入特辑</button>}
           <a href="/">返回首页</a>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { Icon, Modal, normalClick } from "./shared.jsx";
 import { skins } from "./skins.js";
 import {
-  christmas, preferenceKey, simulationKey, readSetting, saveSetting, validTime, resolveSeason,
+  christmas, preferenceKey, simulationKey, readSetting, saveSetting, journeyLimit, canTravel, resolveSeason,
 } from "./season.js";
 
 const display = time => time.replace("T", " ");
@@ -48,6 +48,7 @@ export function useSeason(visit, ready, path, theme) {
     setChoices(current => ({ ...current, preferred, localError }));
   }
   function travel(simulation) {
+    if (simulation !== null && !canTravel(simulation, season.visit)) return;
     const tabError = !saveSetting("sessionStorage", simulationKey, simulation);
     setChoices(current => ({ ...current, simulation, tabError }));
     setMachineOpen(false);
@@ -115,13 +116,15 @@ function Clock({ time }) {
 }
 
 export function TimeMachine({ season }) {
-  const [input, setInput] = useState(season.time);
-  const valid = validTime(input);
+  const limit = journeyLimit(season.visit);
+  const [input, setInput] = useState(season.simulated ? season.time : limit);
+  const valid = canTravel(input, season.visit);
   const destination = valid && resolveSeason({ visit: season.visit, preferred: season.usual, simulation: input });
   const changed = input !== season.time;
+  const showChristmas = !season.night && (season.open || canTravel(christmas.replay, season.visit));
   function enterChristmas(event) {
     if (!normalClick(event)) return;
-    if (!season.open) season.travel("2026-12-25T20:00");
+    if (!season.open) season.travel(christmas.replay);
     else season.closeMachine();
   }
   return <Modal className="skin-dialog time-dialog" aria-labelledby="machine-title"
@@ -139,17 +142,19 @@ export function TimeMachine({ season }) {
       if (valid) season.travel(input);
     }}>
       <label htmlFor="journey">出发时间（北京时间）</label>
+      <p id="journey-limit">只能回到过去，最晚可选 {limit.slice(0, 10)}。</p>
       <div className="journey-row">
-        <input id="journey" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59"
+        <input id="journey" type="datetime-local" min="0001-01-01T00:00" max={limit}
+          aria-describedby="journey-limit journey-info" aria-invalid={!valid}
           required value={input} onChange={event => setInput(event.target.value)}/>
         <button type="submit" className="season-button" disabled={!valid}>出发 <Icon name="arrow"/></button>
       </div>
-      <p className="journey-info" role="status">
+      <p className="journey-info" id="journey-info" role="status">
         {valid ? <>{changed ? "到达后" : "当前"}显示{destination.pack.name} · {destination.open ? "特辑开放中" : "特辑未开放"}</> :
-          "请填写完整的日期和时间。"}
+          input > limit ? "不能选择本次访问当天或之后的日期。" : "请填写完整的日期和时间。"}
       </p>
     </form>
-    {!season.night && <a href={christmas.path} className="journey-link" onClick={enterChristmas}>
+    {showChristmas && <a href={christmas.path} className="journey-link" onClick={enterChristmas}>
       <Icon name="calendar"/>
       <span>{season.open ? "进入" : "重温"}2026圣诞特辑</span>
       {!season.open && <small>12 月 25 日</small>}
