@@ -1,5 +1,8 @@
 import { useEffect } from "react";
-import { Icons } from "./Icons.jsx";
+import { Icons } from "./skins/default/Icons.jsx";
+import { defaultSkin } from "./skins.js";
+import { SkinTools, SimulationBar, TimeMachine, useSeason } from "./Season.jsx";
+import { Christmas } from "./christmas/Christmas.jsx";
 import { Icon, Link, space, blog } from "./shared.jsx";
 import { Home } from "./Home.jsx";
 import { Journal } from "./Journal.jsx";
@@ -9,18 +12,16 @@ import { Anniversary } from "./Anniversary.jsx";
 import meta from "./meta.json" with { type: "json" };
 
 const sections = { "/": "首页", "/journal/": "芙芙手记", "/events/": "活动纪事", "/letters/": "芙妮宝来信" };
-const pages = { "/": Home, "/journal/": Journal, "/events/": Events, "/letters/": Letters, "/anniversary/": Anniversary };
-export const styles = {
-  "/home.css": ["home"],
-  "/collections.css": ["events", "letters"],
-  "/anniversary/archive.css": ["anniversary"],
-  "/card.css": ["anniversary"],
+const pages = {
+  "/": Home, "/journal/": Journal, "/events/": Events, "/letters/": Letters,
+  "/anniversary/": Anniversary, "/christmas-2026/": Christmas,
 };
 
 export function describe(path, data) {
   const album = data?.albums?.find(item => path === `/letters/${item.slug}/`);
   if (!album && !Object.hasOwn(pages, path)) throw new Error("没有此页面 " + path);
-  const section = album ? "/letters/" : path === "/anniversary/" ? "/events/" : path;
+  const section = album ? "/letters/" :
+    ["/anniversary/", "/christmas-2026/"].includes(path) ? "/events/" : path;
   const info = { ...meta[album ? section : path] };
   if (album) {
     info.title = info.ogTitle = album.title + " · 芙妮宝来信";
@@ -45,10 +46,11 @@ function Header({ section, path }) {
   </header>;
 }
 
-function Footer() {
+function Footer({ ready, season, path }) {
   return <footer>
     <div className="wrap footer-inner">
       <span><Icon name="flower"/>芙眠眠手记 <i lang="en">Nemu Journal</i><span className="credit">芙妮宝整理</span></span>
+      <SkinTools key={path} ready={ready} season={season}/>
       <div className="footer-actions">
         <button type="button" hidden data-pet-restore="">唤回小小芙</button>
         <a href="#top">回到页首 ↑</a>
@@ -57,16 +59,19 @@ function Footer() {
   </footer>;
 }
 
-export function App({ path, data, ...props }) {
-  const { section, album } = describe(path, data);
+export function App({ path, data, visit, ...props }) {
+  const { section, album, theme } = describe(path, data);
+  const season = useSeason(visit, props.ready, path, theme);
   const Page = album ? Album : pages[path];
-  useEffect(() => { import("/fufu-pet/pet.js"); }, []);
+  useEffect(() => { import(defaultSkin.pet.module); }, []);
   return <>
     <a className="skip" href="#main">跳到正文</a>
     <Icons/>
     <Header section={section} path={path}/>
-    <Page key={path} data={data} album={album} {...props}/>
+    <SimulationBar season={season}/>
+    <Page key={path} data={data} album={album} season={season} {...props}/>
     <fufu-pet/>
-    <Footer/>
+    <Footer ready={props.ready} season={season} path={path}/>
+    {season.machineOpen && <TimeMachine season={season}/>}
   </>;
 }

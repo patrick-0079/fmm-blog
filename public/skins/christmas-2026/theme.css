@@ -1,0 +1,93 @@
+/* 仅覆盖外观。活动入口和雪夜场景由访问时间控制。 */
+:root[data-skin="christmas-2026"] {
+  --paper: #fff9ed;
+  --teal: #1c4e3e;
+  --green: #245741;
+  --rose: #a52e37;
+  --ink: #3d352d;
+  --line: #e4d4b9;
+  --muted: #735d44;
+}
+[data-skin="christmas-2026"] {
+  & fufu-pet::part(headwear) { background: url("santa-hat.svg") center / contain no-repeat; }
+  & body { background: var(--paper); }
+  & .masthead, & footer { background: #fffaf0; border-color: #d7b87e80; }
+  & .brand-mark { background: var(--green); box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 4px #e6c280; }
+  & .brand-mark::after { content: ""; position: absolute; background: url("sprig.svg") center/contain no-repeat; inset: -11px -20px auto auto; width: 38px; height: 24px; transform: rotate(-22deg); }
+  & .brand-type strong, & .masthead nav a[aria-current], & .section-head :is(h1,h2), & .chapter h2, & .profile-heading h2 { color: var(--green); }
+  & .masthead nav a[aria-current]::after { background: var(--rose); }
+  & .masthead nav a:hover, & .section-head .icon, & .chapter-label, & .footer-inner .icon, & .entry-read { color: var(--rose); }
+  & .space-link { background: #fffdf5; border-color: #d2b780; color: var(--green); }
+  & .heading-line { position: relative; min-width: 0; background: linear-gradient(to right, #dfa95a, #e3c58a66); }
+  & :is(.entry-card,.event,.album,.profile,.board,.letter-part,.wish,.growth,.celebration) { border-color: #e6d0aa; box-shadow: 0 4px 16px #82421809; }
+  & .filters button[aria-pressed=true], & .primary-link, & .read-button { background: var(--green); border-color: var(--green); }
+  & .intro {
+    justify-items: start;
+    padding-left: max(4vw, 50% - 620px);
+    background: linear-gradient(125deg, #fffcf4, #fff3e1);
+  }
+  & .intro::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 48%;
+    left: min(73%, 50% + 324px);
+    translate: -50% -50%;
+    width: min(43vw, 560px, 75svh);
+    aspect-ratio: 1;
+    background: url("nemu.webp") left center / 300% 100% no-repeat;
+    pointer-events: none;
+  }
+  & .intro-pattern { display: none; }
+  & .welcome { width: min(46vw, 560px); }
+  & .welcome h1 { font-size: clamp(60px, 7.6vw, 114px); }
+  & .eyebrow { color: #865521; }
+  & .invitation { color: var(--green); }
+  & .petal { width: calc(.4 * var(--size)); height: calc(.4 * var(--size)); background: #efd4a1; border-radius: 50%; box-shadow: none; }
+  & .petal:nth-child(n+6) { display: none; }
+  & .special-ticket {
+    position: relative;
+    margin-top: 18px;
+    padding: 13px 36px;
+    color: #fff6d9;
+    font-size: 17px;
+    letter-spacing: .05em;
+    border-radius: 28px;
+    background: #ae3445;
+  }
+  & .special-ticket::before { content: "✦"; color: #fbd888; }
+  & .welcome-actions { margin-top: 18px; }
+  & .diary { background: linear-gradient(115deg, #fff8ea, #ffefd5); }
+  & .hardback { background-color: #245541; }
+  & .ribbon, & .seal { background-color: var(--rose); }
+  & .post { background: linear-gradient(110deg, #fff7ed, #fde4d9); }
+  & .celebration::after { border-color: #c79349ba; }
+  & .celebration .cover-kicker::before { content: "✦"; color: var(--rose); }
+  @media (max-width: 970px) {
+    & .intro { padding-left: 2%; }
+    & .welcome { width: 52vw; }
+    & .intro::before { left: 76%; }
+    & .welcome h1 { font-size: 8.2vw; }
+    & .invitation { font-size: 15px; }
+  }
+  @media (max-width: 760px) {
+    & .intro {
+      --art-height: clamp(208px, min(72vw, 34svh), 320px);
+      padding: calc(var(--art-height) + 16px) 10px 84px;
+      justify-items: center;
+      min-height: min(100svh - var(--bar-height), 830px);
+    }
+    & .intro::before {
+      inset: 16px auto auto 50%;
+      width: var(--art-height);
+      translate: -50% 0;
+    }
+    & .welcome { width: 100%; }
+    & .welcome h1 { font-size: clamp(43px, 13vw, 78px); }
+    & .invitation { font-size: 14px; margin-top: 20px; }
+    & .welcome-actions { margin-top: 14px; }
+    & .special-ticket { font-size: 15px; padding: 12px 25px; }
+    & .stat-line > * { padding-inline: 11px; }
+    & #toggle-motion { bottom: 13px; }
+  }
+}

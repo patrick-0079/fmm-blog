@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="320" viewBox="0 0 1600 320" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop stop-color="#c4daf6"/>
+      <stop offset="1" stop-color="#edf3fb"/>
+    </linearGradient>
+    <path id="fir" d="M0 0Q-4 20-13 33L-7 32Q-12 49-21 59L-12 57Q-18 75-29 85Q-14 90-3 90V98H3V90Q14 90 29 85Q18 75 12 57L21 59Q12 49 7 32L13 33Q4 20 0 0Z"/>
+    <g id="pines">
+      <use href="#fir" transform="translate(18 8) scale(1.85)"/>
+      <use href="#fir" transform="translate(82 58) scale(1.4)"/>
+      <use href="#fir" transform="translate(142 108) scale(.95)"/>
+      <use href="#fir" transform="translate(191 80) scale(1.28)"/>
+      <use href="#fir" transform="translate(244 133) scale(.8)"/>
+      <use href="#fir" transform="translate(281 154) scale(.6)"/>
+    </g>
+  </defs>
+  <path fill="#748dc7" d="M0 54Q124 78 260 141Q442 222 693 187Q1004 143 1167 164T1600 59V320H0Z"/>
+  <path fill="#94aee0" d="M0 82C207 137 300 194 603 185S949 140 1186 181Q1370 194 1600 99V320H0Z"/>
+  <g fill="#516da7">
+    <use href="#pines" transform="translate(183 92) scale(.57)"/>
+    <use href="#pines" transform="translate(1444 62) scale(-.72 .72)"/>
+    <use href="#fir" transform="translate(404 136) scale(.6)"/>
+    <use href="#fir" transform="translate(1163 144) scale(.52)"/>
+  </g>
+  <path fill="#b9d1f5" d="M0 174Q182 147 420 185T872 182Q1126 162 1282 178T1600 152V320H0Z"/>
+  <g fill="#324e82">
+    <use href="#pines"/>
+    <use href="#pines" transform="translate(1620 -46) scale(-1.16 1.16)"/>
+  </g>
+  <path fill="url(#snow)" d="M0 169Q100 155 324 202C604 255 871 199 1060 210Q1243 220 1440 160Q1531 139 1600 142V320H0Z"/>
+  <path fill="#eef5ff" d="M0 170Q114 155 324 202C604 255 871 199 1060 210Q1232 219 1401 173Q1217 236 1025 219C830 210 612 269 294 219Q112 193 0 212Z"/>
+  <path fill="#f9fbff" d="M0 251Q158 219 411 280Q108 248 0 296ZM1600 208Q1408 197 1187 262Q1419 220 1600 259Z"/>
+</svg>

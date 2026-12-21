@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
-import { App, describe, styles } from "./App.jsx";
+import { App, describe } from "./App.jsx";
+import { styles, styleMedia } from "./skins.js";
+import { startVisit, resolveSeason } from "./season.js";
 import { normalClick } from "./shared.jsx";
 import { groupId } from "./collections.js";
 import { routeOf, loadData } from "./router.js";
@@ -16,7 +18,7 @@ function updateHead(page) {
     document.querySelector(`meta[${key.startsWith("og:") ? "property" : "name"}="${key}"]`).content = value;
   }
   for (const [href, kinds] of Object.entries(styles)) {
-    document.querySelector(`link[href="${href}"]`).media = kinds.includes(page.kind) ? "all" : "not all";
+    document.querySelector(`link[href="${href}"]`).media = styleMedia(kinds, page.kind);
   }
 }
 
@@ -37,7 +39,7 @@ function position(route) {
   focus.focus({ preventScroll: true });
 }
 
-function Router({ initial }) {
+function Router({ initial, visit }) {
   const [route, setRoute] = useState(initial);
   function change(values) {
     const view = { ...route.view, ...values };
@@ -107,7 +109,7 @@ function Router({ initial }) {
     const id = requestAnimationFrame(() => position(route));
     return () => cancelAnimationFrame(id);
   }, [route.request]);
-  return <App {...route} change={change}/>;
+  return <App {...route} visit={visit} change={change}/>;
 }
 
 async function start() {
@@ -117,9 +119,11 @@ async function start() {
     location.replace(route.href);
     return;
   }
+  const visit = startVisit();
+  document.documentElement.dataset.skin = resolveSeason(visit).id;
   const initial = { ...route, data: await loadData(route.source), ready: false };
   describe(route.path, initial.data);
-  hydrateRoot(document.getElementById("app"), <Router initial={initial}/>);
+  hydrateRoot(document.getElementById("app"), <Router initial={initial} visit={visit}/>);
 }
 
 start().catch(error => console.error("交互加载失败，保留静态阅读。", error));

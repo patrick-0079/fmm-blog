@@ -13,6 +13,11 @@
 | `/events/` | 按时间和类别翻阅活动，从活动资料进入对应的信册 |
 | `/letters/` | 留下日常问候，按年份找信册。生日回可读 18 封生日来信，直播一周年收录了[《芙芙的晚安小屋》](https://1-year.芙眠眠nemu.space/)中的署名信与花海寄语 |
 | `/anniversary/` | 从「活动纪事」的直播一周年条目进入，看周年海报，选信纸、写祝福，在自己的浏览器里保存花笺 PNG |
+| `/christmas-2026/` | 2026圣诞特辑。点树上的礼盒拆祝福，自选卡面、字体和横竖版，下载圣诞贺卡 PNG |
+
+页脚可以切换常用皮肤，也可以打开「时光机」弹窗，选择一个北京时间重温限时特辑。时光机只影响当前标签页的皮肤和特辑，手记、来信和账号统计照常更新。
+
+北京时间 2026 年 12 月 20 日 00:00 至 12 月 31 日 00:00 之前，网站优先显示「2026圣诞皮肤」，首页和活动纪事会出现特辑入口。判断时间固定在本次浏览器会话首次打开本站的那一刻。平时可以手动换上圣诞皮肤，想拆礼物时再用时光机回到圣诞节。
 
 全站桌宠「小小芙」默认关闭。可在页底「回到页首」旁唤回，拖动换位置，点击调整大小、透明度或隐藏。浏览器分别记住桌面和紧凑布局的偏好。
 
@@ -43,7 +48,8 @@ npm run dev
 | 每日记录账号数据 | [账号历史](content/account.json)，由[更新芙芙动态](skills/update-fufu-feed/SKILL.md)维护 | 按 Skill 用浏览器采样，手工记录后运行 `npm run build` |
 | 收录动态或纪念视频 | [手记目录](content/journal/) 每篇一个 JSON，整理日与作者在 `_meta.json` | `node scripts/render-feed.mjs` |
 | 信册和投稿 | [信册目录](content/letters/) 每册一个目录，另有[日常留言](content/guestbook/)和[活动投稿](content/inbox/) | `node scripts/render-letters.mjs` |
-| 调整页面、花笺或桌宠 | [React 组件](src/)、[花笺脚本](src/card.js)、[桌宠组件](public/fufu-pet/pet.js) | `npm run build` |
+| 调整页面、花笺或桌宠 | [React 组件](src/)、[花笺脚本](src/card.js)、[桌宠组件](public/skins/default/fufu-pet/pet.js) | `npm run build` |
+| 调整皮肤、时光机或节日活动 | [皮肤与限时特辑](doc/skins.md)、[皮肤清单](src/skins.js) | `npm run build` |
 
 [内容目录说明](content/README.md)列出文件名和可复制的示例。构建会扫描目录并生成页面及浏览器读取的数据。请把源文件和更新后的已跟踪页面一起交付。Wrangler 按 [wrangler.jsonc](wrangler.jsonc) 构建静态页面并加载[首页账号接口](src/worker.js)。接口暂时不可用时保留最近的记录和更新时间。
 
@@ -53,6 +59,6 @@ npm run dev
 
 ## 许可与素材
 
-网页代码采用 [MIT 许可证](LICENSE)。中文标题使用 Noto Serif SC 字体子集，依 [SIL Open Font License 1.1](public/fonts/OFL.txt) 分发。B 站原文、配图、视频、投稿及芙眠眠的角色形象等权利归各自权利人所有。
+网页代码采用 [MIT 许可证](LICENSE)。中文标题使用 Noto Serif SC 字体子集，依 [SIL Open Font License 1.1](public/skins/default/fonts/OFL.txt) 分发。B 站原文、配图、视频、投稿及芙眠眠的角色形象等权利归各自权利人所有。
 
-博客封面、小狐狸和周年花束插画由 ImageGen 绘制。[素材与字体说明](doc/assets.md)收录了角色参考图的本地位置、插画提示词、图片尺寸和替换时的检查项。
+博客封面、小狐狸、周年花束和[圣诞角色图](doc/christmas-assets.md)由 ImageGen 绘制。[素材与字体说明](doc/assets.md)收录了角色参考图的本地位置、插画提示词、图片尺寸和替换时的检查项。

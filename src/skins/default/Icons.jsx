@@ -1,6 +1,7 @@
 export function Icons() {
   return <svg className="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
       <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4.8c3.6-.8 6.4-.2 9 1.6 2.6-1.8 5.4-2.4 9-1.6v14c-3.4-.6-6-.2-9 1.5-3-1.7-5.6-2.1-9-1.5zM12 6.4v13.9"/></symbol>
       <symbol id="i-bili" viewBox="0 0 24 24"><path d="m6.5 2.5 3 3.3m8-3.3-3 3.3"/><rect x="2.1" y="6" width="19.8" height="14.8" rx="3.4"/><path d="M7.6 11.4v2.8m8.8-2.8v2.8m-6.3 1.2c1.2 1 2.6 1 3.8 0"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>

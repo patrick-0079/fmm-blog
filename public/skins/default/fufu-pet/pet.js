@@ -127,10 +127,11 @@ export class FufuPet extends HTMLElement {
       <span class="artwork">
         <span class="stance">
           <span class="breath">
-            <img class="torso" alt="" data-src="/fufu-pet/body.webp">
+            <img class="torso" alt="" data-src="${new URL('body.webp', import.meta.url)}">
             <span class="face">
-              <img class="pupils" alt="" data-src="/fufu-pet/eyes.webp">
-              <img alt="" data-src="/fufu-pet/head.webp">
+              <img class="pupils" alt="" data-src="${new URL('eyes.webp', import.meta.url)}">
+              <img alt="" data-src="${new URL('head.webp', import.meta.url)}">
+              <span part="headwear" aria-hidden="true"></span>
             </span>
           </span>
         </span>

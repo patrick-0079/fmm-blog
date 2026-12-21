@@ -4,7 +4,7 @@ export function routeOf(url) {
   let anchor = url.hash.slice(1);
   try { anchor = decodeURIComponent(anchor); } catch { /* 保留无法解码的锚点 */ }
   if (path === "/" && ["entries", "about"].includes(anchor)) path = "/journal/";
-  if (!/^\/(?:(?:events|journal|anniversary|letters(?:\/[a-z0-9-]+)?)\/)?$/.test(path)) return null;
+  if (!/^\/(?:(?:events|journal|christmas-2026|anniversary|letters(?:\/[a-z0-9-]+)?)\/)?$/.test(path)) return null;
   const source = path === "/" ? "account" : path === "/journal/" ? "feed" : path === "/events/" ? "events" :
     path.startsWith("/letters/") ? "letters" : null;
   return { path, anchor, source, href: path + url.search + url.hash };

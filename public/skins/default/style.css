@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Nemu Poster";
-  src: url("/fonts/poster-serif.woff2") format("woff2");
+  src: url("fonts/poster-serif.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -91,7 +91,7 @@ h1 i { font: italic 400 .49em/1 var(--latin); color: var(--rose); letter-spacing
 
 .profile { width: min(1050px, 89%); margin: clamp(62px, 6.5vw, 104px) auto; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: clamp(45px, 8vw, 115px); }
 .profile-stationery { padding: 20px; text-align: center; transform: rotate(-3deg); background-color: #f8ede9; background-image: repeating-linear-gradient(0deg, transparent 0 21px, #ceabb53d 21px 22px); border: 1px solid #e4ced1; box-shadow: 2px 5px 0 #eee2db; }
-.profile-cameo { width: min(76%, 220px); aspect-ratio: 1; margin: auto; border-radius: 50%; border: 5px solid #fffaf5; outline: 1px solid #d8b8c0; background: #f3d3d3 url("/images/anniversary-knit-portrait.webp") center 32% / cover no-repeat; }
+.profile-cameo { width: min(76%, 220px); aspect-ratio: 1; margin: auto; border-radius: 50%; border: 5px solid #fffaf5; outline: 1px solid #d8b8c0; background: #f3d3d3 url("images/anniversary-knit-portrait.webp") center 32% / cover no-repeat; }
 .profile-stationery i { display: block; margin-top: 12px; font: italic 1.28rem var(--latin); color: #87546a; }
 .eyebrow { gap: 10px; }
 .eyebrow span { width: 28px; height: 1px; background: currentColor; }

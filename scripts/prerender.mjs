@@ -14,7 +14,8 @@ const hooks = registerHooks({
     return { format: "module", source: code, shortCircuit: true };
   },
 });
-const { App, describe, styles } = await import("../src/App.jsx");
+const { App, describe } = await import("../src/App.jsx");
+const { styles, styleMedia, defaultSkin } = await import("../src/skins.js");
 hooks.deregister();
 
 const escape = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -28,7 +29,7 @@ function mark(html, pattern, name) {
 export function renderPage(path, data) {
   const props = describe(path, data);
   const css = Object.entries(styles).map(([href, kinds]) =>
-    `  <link rel="stylesheet" href="${href}" media="${kinds.includes(props.kind) ? "all" : "not all"}">`);
+    `  <link rel="stylesheet" href="${href}" media="${styleMedia(kinds, props.kind)}">`);
   const preload = [];
   let html = renderToString(createElement(App, { path, data, ready: false }))
     .replace(/<link rel="preload"[^>]*\/>/g, link => { preload.push(link); return ""; })
@@ -54,10 +55,8 @@ export function renderPage(path, data) {
   <meta property="og:description" content="${escape(props.ogDescription)}">
   <meta property="og:image" content="${escape(props.image)}">
   <link rel="canonical" href="${escape(props.canonical)}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/journal.css">
+  <link rel="icon" href="${defaultSkin.icon}" type="image/svg+xml">
 ${css.join("\n")}
-  <link rel="stylesheet" href="/fufu-pet/restore.css">
 ${preload.map(link => "  " + link + "\n").join("")}  <script type="module" src="/app.js"></script>
 </head>
 <body id="top" class="${props.kind}">

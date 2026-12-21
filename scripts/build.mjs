@@ -10,14 +10,14 @@ const bundle = await build({
   entryPoints: [fileURLToPath(new URL("../src/client.jsx", import.meta.url))],
   bundle: true, minify: true, write: false,
   format: "esm", platform: "browser", target: "es2022", jsx: "automatic",
-  external: ["/fufu-pet/pet.js"], define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env.NODE_ENV": '"production"' },
 });
 
 const [{ account }, events] = await Promise.all([readAccount(), readEvents()]);
 const archive = renderPage("/events/", events);
 await generateJournal();
 await import("./render-letters.mjs");
-for (const path of ["/", "/events/", "/anniversary/"]) {
+for (const path of ["/", "/events/", "/anniversary/", "/christmas-2026/"]) {
   await mkdir("public" + path, { recursive: true });
   const html = path === "/events/" ? archive : renderPage(path, path === "/" ? account : undefined);
   await writeFile("public" + path + "index.html", html);

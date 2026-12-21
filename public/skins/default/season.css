@@ -1,0 +1,168 @@
+.skin-tools, .skin-tools > button, .simulation, .season-button, .journey-row, .special-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.skin-tools { gap: 22px; }
+.skin-tools > button { padding: 10px 0; background: none; border: 0; color: var(--green); }
+.skin-tools > button:hover, .journey-row > a:hover { color: var(--rose); }
+.skin-dialog[open] {
+  display: block;
+  width: min(496px, 100% - 24px);
+  max-height: 90dvh;
+  color: var(--ink);
+  background: #fffdf6;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid #d2c4ab;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px #181f233d;
+  line-height: 1.65;
+  font-size: 14px;
+}
+.skin-dialog::backdrop { background: #15242399; }
+html:has(.skin-dialog[open]) { overflow: hidden; }
+.skin-close { float: right; font-size: 26px; line-height: 1; border: 0; padding: 4px 8px; background: transparent; }
+.skin-dialog h2 { font: 700 25px/1.6 var(--serif); margin-bottom: 6px; }
+.skin-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-block: 20px 14px; }
+.skin-list button {
+  position: relative;
+  padding: 0 0 10px;
+  border: 2px solid #e6dfce;
+  border-radius: 10px;
+  background: white;
+  overflow: hidden;
+}
+.skin-list button:hover { border-color: var(--rose); }
+.skin-list img { width: 100%; aspect-ratio: 1.25; display: block; object-fit: cover; object-position: 50% 34%; margin-bottom: 9px; }
+.skin-list .preview-default { padding: 17%; object-fit: contain; background: linear-gradient(130deg, #ffefe7, #fffcf5, #edf1dc); }
+.skin-list .preview-christmas-2026 { width: 80%; aspect-ratio: 1; object-position: left center; margin-inline: auto; padding: 6px; }
+.skin-list small { display: block; color: var(--muted); }
+.skin-list [aria-pressed=true] { border-color: var(--green); }
+.skin-list span { position: absolute; top: 0; right: 0; color: white; font-size: 12px; border-radius: 0 0 0 8px; padding: 3px 8px; background: var(--green); }
+.skin-dialog > p:last-child { color: var(--muted); font-size: 13px; }
+.simulation {
+  position: relative;
+  z-index: 1;
+  flex-wrap: wrap;
+  background: #294749;
+  color: #fff6df;
+  padding: 6px 10px;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.simulation button { padding: 5px 9px; background: none; border: 1px solid #fffb; border-radius: 7px; }
+.simulation button:focus-visible { outline-color: white; }
+.simulation .change-time { display: flex; align-items: center; gap: 6px; border: 0; padding-inline: 0; }
+.simulation .change-time:hover { text-decoration: underline; }
+/* 时间选择只在弹窗内使用，关闭后回到原来的阅读位置。 */
+.time-dialog[open] { width: min(494px, 100% - 24px); overscroll-behavior: contain; }
+.time-dialog .skin-close { position: absolute; top: 12px; right: 12px; border-radius: 50%; }
+.time-dialog .skin-close:hover { color: var(--rose); background: #f5edde; }
+.machine-title { display: flex; align-items: center; gap: 18px; padding-right: 16px; }
+.machine-title h2 { margin: 0; color: var(--green); font-size: 28px; }
+.machine-title p, .time-dialog small { font-size: 13px; color: var(--muted); }
+.machine-clock { flex: none; width: clamp(66px, 17vw, 86px); color: #2d5145; filter: drop-shadow(0 3px 5px #513b121a); }
+.time-dialog form { margin-block: 22px 16px; }
+.time-dialog label { font-weight: 600; }
+.time-dialog .journey-row { margin-block: 7px; align-items: stretch; gap: 9px; }
+.time-dialog input {
+  flex: 1; width: 100%; min-width: 0;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 16px;
+  background: white;
+  border: 1px solid #cbbda4;
+  border-radius: 7px;
+  color: inherit;
+}
+.time-dialog input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.journey-info { color: var(--green); font-size: 13px; }
+.journey-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #fbefe7;
+  color: #9d3843;
+  font-weight: 600;
+}
+.journey-link:hover { background: #f8e4d8; }
+.journey-link span { flex: 1; }
+.journey-link small { font-weight: 400; }
+.journey-origin {
+  border-top: 1px dashed #dfd3b4;
+  margin-top: 20px;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.journey-origin button { color: var(--rose); padding: 4px 0; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+/* 限时特辑关闭时的说明页。 */
+.time-page { min-height: calc(100svh - 175px); display: grid; align-items: center; padding-block: clamp(30px, 7vw, 88px); }
+.machine {
+  margin-inline: auto;
+  width: min(100%, 965px);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: .83fr 1.17fr;
+  background: #fffdf6;
+  border: 1px solid #dcd1b9;
+  box-shadow: 0 16px 65px #94653c14;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.clock-face {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  padding: 40px 24px;
+  color: #f8e3b5;
+  background: radial-gradient(#edd19447 .7px, transparent 1px) 0 0/19px 19px, radial-gradient(ellipse at top, #567368, #25453f);
+  outline: 1px solid #fae6af69;
+  outline-offset: -9px;
+}
+.clock-face strong { font: 23px var(--latin); letter-spacing: .07em; }
+.clock-controls { padding: clamp(28px, 4.4vw, 60px); min-width: 0; }
+.clock-controls i { color: var(--rose); font: italic 16px var(--latin); letter-spacing: .08em; }
+.clock-controls h1 { font: 700 clamp(32px, 4vw, 48px)/1.4 var(--serif); margin: 14px 0; color: var(--green); }
+.clock-controls p { line-height: 1.95; font-size: 15px; color: var(--muted); }
+.journey-row { justify-content: flex-start; gap: 12px; font-size: 14px; flex-wrap: wrap; }
+.season-button, .special-ticket {
+  width: fit-content;
+  background: var(--green);
+  color: white;
+  padding: 12px 18px;
+  font-size: 14px;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.season-button:disabled { opacity: .58; cursor: default; }
+.season-button:enabled:hover, a.season-button:hover, .special-ticket:hover { filter: brightness(.88); }
+.events .special-ticket { margin-bottom: 24px; }
+.home .special-ticket { margin: 20px auto 0; }
+@media (max-width: 800px) {
+  .footer-inner { flex-direction: column; gap: 3px; padding-block: 22px 10px; }
+  .machine { grid-template-columns: 1fr; max-width: 530px; }
+  .clock-face { grid-template-columns: 1fr 1.6fr; align-items: center; padding: 20px; }
+  .clock-face strong { font-size: clamp(15px, 4vw, 20px); }
+  .clock-controls { padding: 25px 20px; }
+}
+@media (max-width: 440px) {
+  .machine-title { gap: 12px; }
+  .journey-link { gap: 6px; padding-inline: 10px; }
+  .journey-row .season-button { width: 100%; }
+  .time-dialog input { flex-basis: 100%; }
+  .simulation { font-size: 11px; gap: 4px 8px; }
+}
+@media (max-width: 360px) {
+  .journey-link small { display: none; }
+}

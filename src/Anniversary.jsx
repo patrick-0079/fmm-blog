@@ -2,13 +2,13 @@ import { useEffect } from "react";
 import { Avatar, Icon } from "./shared.jsx";
 import { mountCard } from "./card.js";
 
-export function Anniversary() {
+export function Anniversary({ season }) {
   useEffect(mountCard, []);
   return <main className="wrap" id="main">
     <section className="cover celebration" id="celebration" aria-labelledby="celebration-title">
       <picture className="celebration-art">
-        <source media="(max-width: 660px)" srcSet="/images/anniversary-knit-portrait.webp" width="858" height="1024"/>
-        <img className="cover-art" src="/images/anniversary-knit-wide.webp" width="1536" height="1024" fetchPriority="high" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花"/>
+        <source media="(max-width: 660px)" srcSet={season.pack.images.anniversaryTall} width="858" height="1024"/>
+        <img className="cover-art" src={season.pack.images.anniversaryWide} width="1536" height="1024" fetchPriority="high" alt="芙眠眠穿着奶油色的高领毛衣，双手捧着一束小花"/>
       </picture>
       <div className="cover-copy">
         <p className="cover-kicker"><time dateTime="2025-12-01">2025.12.01</time><span aria-hidden="true"></span><time dateTime="2026-12-01">2026.12.01</time></p>

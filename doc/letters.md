@@ -74,7 +74,7 @@ https://example.org/my-drawing
 {
   "date": "2026-12-12",
   "title": "冬日歌会（示例）",
-  "image": "/images/events-stage.webp",
+  "image": "/skins/default/images/events-stage.webp",
   "tone": "sage",
   "letterLabel": "歌会来信"
 }
@@ -97,7 +97,7 @@ https://example.org/my-drawing
 
 - 信册文件夹名 `slug` 同时决定投稿目录和详情路径。脚本要求全站信册间唯一，并匹配 `^[a-z0-9-]+$`。`everyday` 仍为保留名称。
 - `date` 写活动日期，格式为 `YYYY-MM-DD`。年份筛选取前四位。信册架按活动日期从新到旧排列。合并投稿后每本信册至少有一条内容。
-- `title` 是标题，`image` 是缩略图地址，`tone` 可选用 [collections.css](../public/collections.css) 里的 `rose`、`peach`、`cream`、`sage` 或 `lilac`。可选的 `letterLabel` 会替换默认组名「来信」。
+- `title` 是标题，`image` 是缩略图地址，`tone` 可选用 [collections.css](../public/skins/default/collections.css) 里的 `rose`、`peach`、`cream`、`sage` 或 `lilac`。可选的 `letterLabel` 会替换默认组名「来信」。
 - 可选的 `event` 生成「活动资料」链接，例如现有周年信册指向 `/events/#event-2026-12-01`。在[活动纪事](../public/events/index.html)核对目标元素的 `id`，需要从活动返回信册时手动添加 `/letters/<slug>/` 链接。
 
 ### 署名信与星语

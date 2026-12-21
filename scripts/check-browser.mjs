@@ -3,6 +3,7 @@ import { readAlbums, readEvents } from "./content-store.mjs";
 import { chromium } from "playwright-core";
 import { serve } from "./serve.mjs";
 import { readAccount } from "./account-store.mjs";
+import { checkSeason } from "./check-season.mjs";
 
 const { account } = await readAccount();
 const saved = account.samples.at(-1);
@@ -215,8 +216,13 @@ try {
   await plain.locator("#mail summary").first().click();
   assert.equal(await plain.locator(".letter[open] .letter-part:visible").count(), 3);
   assert.ok(await plain.locator("#messages").isVisible());
+  await plain.goto(origin + "/christmas-2026/");
+  assert.ok(await plain.locator("main a[href='/']").isVisible());
+  assert.match(await plain.locator("main").innerText(), /启用 JavaScript/);
+  assert.equal(await plain.locator(".present, .card-fields, .skin-tools button:visible").count(), 0);
   assert.deepEqual(errors, []);
   console.log("无脚本阅读通过，未发现运行时错误");
+  await checkSeason(browser, origin);
 } finally {
   await browser?.close();
   server.close();

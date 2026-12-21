@@ -31,12 +31,20 @@
     "image": "https://i0.hdslb.com/bfs/new_dyn/82ccbe6ee900915a7acea758575c155c3546844953054084.jpg@720w.webp",
     "theme": "#faf8f2"
   },
+  "/christmas-2026/": {
+    "title": "2026圣诞特辑 · 芙眠眠手记",
+    "description": "在芙芙的圣诞树上拆一份祝福，写一张可以保存的圣诞贺卡。",
+    "ogTitle": "2026圣诞特辑 · 芙眠眠手记",
+    "ogDescription": "雪夜的圣诞树上，挂着一份给你的礼物。",
+    "image": "https://blog.芙眠眠nemu.space/skins/christmas-2026/tree.svg",
+    "theme": "#faf8f2"
+  },
   "/anniversary/": {
     "title": "直播一周年纪念 · 芙眠眠手记",
     "description": "走进《芙芙的晚安小屋》，读芙妮宝的周年来信，写一张给芙芙的花笺。",
     "ogTitle": "芙眠眠 nemu · 直播一周年",
     "ogDescription": "从第一次见面，到这一年的每一句晚安。",
-    "image": "https://blog.芙眠眠nemu.space/images/anniversary-knit-wide.webp",
+    "image": "https://blog.芙眠眠nemu.space/skins/default/images/anniversary-knit-wide.webp",
     "theme": "#faf8f2"
   }
 }

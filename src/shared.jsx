@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { defaultSkin } from "./skins.js";
 
 export const blog = "https://blog.芙眠眠nemu.space";
 export const space = "https://space.bilibili.com/3546844953054084";
@@ -23,7 +24,7 @@ export function normalClick(event) {
 }
 
 function failed(img) {
-  if (img.src.includes("/bfs/face/")) img.src = "/images/nemu-portrait.webp";
+  if (img.src.includes("/bfs/face/")) img.src = defaultSkin.images.portrait;
   else img.hidden = true;
 }
 

@@ -1,12 +1,12 @@
 @font-face {
   font-family: "Nemu Poster";
-  src: url("/fonts/poster-serif.woff2") format("woff2");
+  src: url("fonts/poster-serif.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: "Nemu Celebration Glyphs";
-  src: url("/fonts/celebration-glyphs.woff2") format("woff2");
+  src: url("fonts/celebration-glyphs.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
   unicode-range: U+4E50, U+5FEB, U+FF01;

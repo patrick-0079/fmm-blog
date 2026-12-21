@@ -75,7 +75,7 @@ function Grid({ entries, read }) {
   </div>;
 }
 
-export function Guestbook({ entries, page, change, ready }) {
+export function Guestbook({ entries, page, change, ready, mailbox }) {
   const title = useRef(null);
   const [message, setMessage] = useState(null);
   const read = ready && globalThis.HTMLDialogElement?.prototype.showModal ? setMessage : null;
@@ -93,7 +93,7 @@ export function Guestbook({ entries, page, change, ready }) {
     <Contribute/>
     {entries.length ? <Grid entries={entries.slice(0, 3)} read={read}/> :
       <div className="empty-board">
-        <img src="/images/waiting-fox.webp" width="480" height="320" alt="小狐狸邮差趴在信封上，等着收信"/>
+        <img src={mailbox} width="480" height="320" alt="小狐狸邮差趴在信封上，等着收信"/>
         <p>等你留下第一条留言</p>
       </div>}
     {pages > 0 && <details className="older-wishes">

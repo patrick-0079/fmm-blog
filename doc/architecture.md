@@ -10,12 +10,15 @@
 
 | 路径 | 源文件 | 数据与交互 |
 | --- | --- | --- |
-| `/` | [Home.jsx](../src/Home.jsx)、[AccountStats.jsx](../src/AccountStats.jsx) | [账号记录](../content/account.json)生成首页三项计数和 `/data/account.json`，点粉丝数打开曲线。[motion.js](../src/motion.js) 管理滚动场景 |
+| `/` | [Home.jsx](../src/Home.jsx)、[AccountStats.jsx](../src/AccountStats.jsx) | [账号记录](../content/account.json)生成首页三项计数和 `/data/account.json`，点粉丝数打开曲线。[motion.js](../src/skins/default/motion.js) 管理滚动场景 |
 | `/journal/` | [Journal.jsx](../src/Journal.jsx) | [手记生成器](../scripts/render-feed.mjs) 生成 `/data/feed.json`，支持筛选与站内预览 |
 | `/events/` | [Events.jsx](../src/Events.jsx) | [活动目录](../content/events/) 生成 `/data/events.json`，按分类与时间查看 |
 | `/letters/` | [Letters.jsx](../src/Letters.jsx)、[Guestbook.jsx](../src/Guestbook.jsx) | [来信生成器](../scripts/render-letters.mjs) 合并日常留言、活动投稿与信册，生成 `/data/letters.json` |
 | `/letters/<slug>/` | [Letters.jsx](../src/Letters.jsx) 中的 `Album` 与 `Reader` | 分组、锚点、随机拆信和续信 |
 | `/anniversary/` | [Anniversary.jsx](../src/Anniversary.jsx) | [card.js](../src/card.js) 在浏览器里绘制、导出花笺 |
+| `/christmas-2026/` | [Christmas.jsx](../src/christmas/Christmas.jsx) | 限时开放圣诞树和贺卡，关闭时保留日期、时光机和首页链接 |
+
+[Season.jsx](../src/Season.jsx)提供全站共用的换肤和时光机弹窗。页脚、模拟时间栏和特辑关闭提示都可以打开时光机。开关弹窗保留当前页面、网址和浏览历史。
 
 ## 首页账号数据
 
@@ -32,8 +35,8 @@
 ## 如何修改
 
 1. 只加内容时参考[内容目录说明](../content/README.md)。[扫描器](../scripts/content-store.mjs)从项目根目录读取相应文件夹，按日期或文件名稳定排序。手记和信册的生成器继续验证内容。生成结果不要手工编辑。
-2. [App.jsx](../src/App.jsx)集中管理导航、页脚、样式和路由组件。[meta.json](../src/meta.json)存放页面元信息，[Icons.jsx](../src/Icons.jsx)提供共享图标。新增栏目时同步补充路由、构建入口、预渲染路径和测试。
-3. `public/journal.css` 和 `public/fufu-pet/restore.css` 全站共用。首页、活动及来信、周年页样式按当前路径启用。周年页归在活动纪事，跨页进入手记列表用 `/journal/#entries`。
+2. [App.jsx](../src/App.jsx)集中管理导航、页脚和路由组件。[meta.json](../src/meta.json)存放页面元信息，[Icons.jsx](../src/skins/default/Icons.jsx)提供共享图标。新增栏目时同步补充路由、构建入口、预渲染路径和测试。
+3. [皮肤清单](../src/skins.js)管理共用样式和页面样式。预渲染和站内切换使用同一份清单。换肤及[限时特辑](skins.md)不更改内容数据。周年页归在活动纪事，跨页进入手记列表用 `/journal/#entries`。
 4. 改活动日期、信册目录或信件 ID 时同时检查活动资料、信册 `event`、周年页、投稿目录与书签。信册改名还要核对[旧页面撤下规则](letters.md)。
 
 ## 访问与数据范围
@@ -45,5 +48,6 @@
 | 公开投稿 | 日常留言在 GitHub 提交含 `main.json` 的文件夹，可附 Markdown 正文和图片。活动祝福提交 TXT 文件。维护者审核后生成网页 |
 | 花笺文字 | 当前页面的输入框与 Canvas，用户可下载 PNG。生成脚本和信册都不读取花笺内容 |
 | 桌宠偏好 | 保存在浏览器同源 `localStorage`，桌面与紧凑布局分别记录。不同域名或端口的设置独立 |
+| 皮肤与时间 | `localStorage` 记录常用皮肤，浏览器会话 Cookie 记录首次访问时间，`sessionStorage` 记录模拟时间。贺卡只在当前页面绘制和下载 |
 
 `public/` 决定这套静态站点提供哪些文件。文件能否在代码托管平台上看到，取决于仓库及其历史的可见性。公开资料与私人工作材料应分开存放。

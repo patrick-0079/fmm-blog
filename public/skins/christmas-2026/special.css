@@ -1,0 +1,231 @@
+/* 星光雪夜只在特辑真正开放时出现。 */
+[data-night] {
+  & .masthead { color: #fff6dc; background: #122449; border-color: #f5e1b61a; }
+  & .masthead :is(.brand-type strong,.brand-type i,nav a) { color: #f8f0dd; }
+  & .masthead nav a[aria-current], & .masthead nav a:hover { color: #ffda92; }
+  & .masthead nav a[aria-current]::after { background: #ffc773; }
+  & .brand-mark { background: #243f69; box-shadow: inset 0 0 0 3px #243f69, inset 0 0 0 4px #dcb77a; border-color: #dcb77a; }
+  & .space-link { background: #ffffff09; color: #f7deb2; border-color: #f7deb24d; }
+  & .masthead :focus-visible { outline-color: #ffdc9a; }
+  & .simulation { background: #243d60; }
+}
+.christmas-2026 .clock-face .icon { width: 74px; height: 74px; margin-block: 16px; stroke-width: .9; }
+.christmas-2026 .clock-controls .journey-row { margin-top: 24px; }
+.snow-scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff5d9;
+  background:
+    url("snowfield.svg") center bottom/100% 35% no-repeat,
+    radial-gradient(ellipse at 52% 105%, #cbcbf7 2%, transparent 58%),
+    linear-gradient(#122449 1%, #2b4986 58%, #8fabde);
+}
+.snow-scene::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  right: 12%;
+  top: 8%;
+  width: clamp(35px, 4.8vw, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: -.95em .72em 0 -.2em #ffebbb;
+  filter: drop-shadow(0 0 16px #ffdb803d);
+}
+.snow-scene::after {
+  content: "";
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe7b7;
+  box-shadow: 12vw 8vh #fff9, 26vw -1vh #fffc, 53vw 4vh #fff9, 68vw 10vh #fff9, 84vw 16vh #fffb, 24vw 47vh #fffb;
+}
+.scene-inner {
+  margin: auto;
+  width: min(95%, 1580px);
+  min-height: clamp(570px, 100svh - 79px, 960px);
+  display: grid;
+  grid-template-columns: 1fr min(43vw, max(365px, 60svh), 640px) 1fr;
+  align-items: center;
+  padding: 26px 0 40px;
+  text-align: center;
+}
+.tree-title, .tree-note { z-index: 2; margin: 0 auto 18%; }
+.tree-title h1 {
+  color: #fff3d6;
+  font: 700 clamp(36px, 4.25vw, 76px)/1.26 var(--serif);
+  margin-block: .35em;
+  letter-spacing: .08em;
+}
+.tree-title h1 small { font: 400 .48em var(--latin); color: #ffe4b5; letter-spacing: .18em; display: block; margin-block: .5em; }
+.tree-title h1 small::before, .tree-title h1 small::after { content: "✦"; display: inline-block; margin: 0 1.15em; font-size: .5em; vertical-align: middle; }
+.tree-title p { font-size: clamp(13px, 1.1vw, 17px); line-height: 1.9; letter-spacing: .045em; }
+.tree-title a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 29px;
+  color: #192c49;
+  background: #ffdfa2;
+  border-radius: 34px;
+  margin-top: clamp(20px, 2.6vw, 40px);
+  font-weight: bold;
+}
+.tree-title a:hover { box-shadow: 0 0 24px #ffca7680; }
+.tree-title a:focus-visible, .snow-scene button:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+.christmas-tree { position: relative; width: 100%; aspect-ratio: 540 / 740; align-self: end; container-type: inline-size; }
+.christmas-tree > img { width: 100%; height: auto; display: block; pointer-events: none; }
+.star-glow, .tree-light {
+  pointer-events: none;
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #fffde5;
+  width: 1.6%;
+  aspect-ratio: 1;
+  box-shadow: 0 0 6px 2px #ffda63ac, 0 0 13px 4px #ffb43175;
+  animation: shimmer 2.8s ease-in-out infinite alternate;
+}
+.star-glow { left: 50%; top: 8.7%; width: 3%; background: #ffffce63; box-shadow: 0 0 32px 23px #ffce6c75, 0 0 68px 40px #ffcf6340; }
+.present {
+  /* 细线长度和旋转中心跟着树的坐标缩放，手机上的按钮仍然够大。 */
+  --drop: 11.1cqw;
+  position: absolute;
+  width: max(46px, 13.6%);
+  aspect-ratio: 1;
+  background: none;
+  padding: 0;
+  border-radius: 9px;
+  border: 0;
+  translate: -50% -50%;
+  transform-origin: 50% calc(50% - var(--drop));
+  animation: swing 3s ease-in-out infinite alternate;
+  filter: drop-shadow(0 5px 1px #0c162b40);
+  touch-action: manipulation;
+}
+.present::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--drop));
+  height: calc(var(--drop) - 23%);
+  left: calc(50% - 1px);
+  border-left: 2px solid #ffdc8e;
+}
+.present svg { position: relative; width: 100%; display: block; transition: scale .22s; }
+.present:is(:hover,:focus-visible,[data-opened=true]) { filter: drop-shadow(0 0 9px #ffcc78); }
+.present:is(:hover,:focus-visible) svg { scale: 1.18; }
+.present:active svg { scale: .94; }
+.tree-note {
+  position: relative;
+  scroll-margin-block: 16px;
+  width: min(91%, 295px);
+  color: #fff2d9;
+  padding: 26px clamp(13px,1.9vw,33px) 20px;
+}
+.tree-note span { position: absolute; top: 0; left: 50%; translate: -50% -50%; font-size: 22px; color: #ffdf99; }
+.tree-note i { color: #ffd28c; font: 600 15px var(--serif); letter-spacing: .18em; }
+.tree-note p { font: 500 clamp(15px, 1.36vw, 21px)/1.85 var(--serif); margin-top: 12px; min-height: 3.7em; text-wrap: balance; animation: unfurl .45s ease-out; }
+.scene-motion { position: absolute; bottom: 18px; right: 20px; background: #152841dc; color: white; border: 1px solid #ffdb977a; border-radius: 24px; padding: 9px 15px; font-size: 12px; }
+.scene-motion span { margin-right: 6px; }
+.snowfall { position: absolute; inset: 0; pointer-events: none; }
+.snowfall span { position: absolute; top: -5%; height: 100%; animation: snow-fall 12s linear infinite; }
+.snowfall span::before { display: block; content: ""; aspect-ratio: 1; border-radius: 50%; background: #fffb; }
+@keyframes snow-fall { 0% { transform: translate(0,0); } 50% { transform: translate(38px,55%); } 100% { transform: translate(-14px,110%); } }
+@keyframes shimmer { 0%, 18% { opacity: .2; scale: .8; } 75%, 100% { opacity: 1; scale: 1.2; } }
+@keyframes swing { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes unfurl { from { opacity: .2; transform: translateY(4px); } }
+.snow-scene.paused * { animation-play-state: paused; }
+.snow-scene.paused .tree-note p { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .snow-scene * { animation: none !important; transition: none !important; }
+  .scene-motion, .snowfall { display: none; }
+  .snow-scene .present svg { scale: 1; }
+}
+
+/* 制卡区 */
+#christmas-editor {
+  color: #223753;
+  background: linear-gradient(#edf3fb,#fffbf4 58%);
+  padding: clamp(36px, 6vw, 86px) 0 44px;
+  scroll-margin-top: -18px;
+}
+.card-workshop { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(360px, 1fr); gap: 38px clamp(24px, 4.8vw, 72px); align-items: center; }
+.card-workshop header { grid-column: 1/-1; text-align: center; }
+.card-workshop header i { font: italic 20px var(--latin); color: #926830; }
+.card-workshop h2 { font: 700 clamp(28px, 3.1vw, 48px)/1.4 var(--serif); margin: 9px 0 12px; letter-spacing: .09em; }
+.card-workshop header p { font-size: 14px; color: #55637b; line-height: 1.8; }
+.card-proof { text-align: center; color: #4c5e78; font-size: 13px; }
+.proof-paper { display: grid; place-items: center; margin-bottom: 22px; min-height: 170px; }
+.proof-paper canvas { max-width: 100%; width: 100%; height: auto; border-radius: 5px; box-shadow: 0 13px 34px #1731552b, 0 2px 5px #6b5f4933; }
+.proof-paper canvas.portrait { width: min(100%, 412px); }
+.proof-paper p { padding: 35px; line-height: 1.8; border: 1px dashed #baa879; background: #fff8e9; }
+.card-fields {
+  min-width: 0;
+  border: 1px solid #e0d6c4;
+  border-radius: 14px;
+  background: #fffdf8;
+  padding: clamp(15px, 2vw, 28px);
+  box-shadow: 0 8px 24px #18264d09;
+}
+.card-fields :is(fieldset, label) { display: block; min-width: 0; font-size: 14px; margin: 0; padding: 0; border: none; }
+.card-fields fieldset { margin-bottom: 14px; }
+.card-fields legend { padding: 0; margin-bottom: 7px; }
+.card-fields fieldset div, .name-fields { display: flex; gap: 10px; }
+.card-fields fieldset button, .card-fields :is(input,textarea) { width: 100%; min-width: 0; padding: 9px 4px; font: inherit; background: white; color: inherit; border-radius: 7px; border: 1px solid #d0d6dc; }
+.card-fields fieldset button { flex: 1; font-size: 13px; }
+.card-fields fieldset button:hover { border-color: #284873; }
+.card-fields fieldset [aria-pressed=true] { color: #122f55; font-weight: bold; border-color: #284873; background: #ecf1f8; box-shadow: inset 0 0 0 1px #284873; }
+.choice-style img { width: min(100%, 74px); aspect-ratio: 1; object-fit: cover; display: block; margin: -4px auto 3px; }
+.name-fields { margin-bottom: 14px; }
+.name-fields label { flex: 1; }
+.name-fields small { color: #706753; margin-left: 2px; }
+.card-fields :is(input,textarea) { padding: 7px 11px; font-size: 16px; line-height: 1.5; margin-top: 7px; }
+.card-fields textarea { resize: vertical; display: block; }
+.card-fields [role=status] { color: #98312a; font-size: 13px; line-height: 1.8; margin: 10px 0; }
+.card-fields [role=status] button { background: none; border: 0; text-decoration: underline; }
+.card-fields .season-button { width: 100%; background: #244468; font-size: 16px; }
+.workshop-back { display: flex; justify-content: center; gap: 28px; font-size: 14px; margin-top: 40px; }
+.workshop-back a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .snow-scene { background-size: 115% 28%, auto, auto; }
+  .snow-scene::before { top: 5%; right: 11%; font-size: 12px; }
+  .scene-inner { grid-template-columns: 1fr 1.25fr; padding-block: 30px 56px; }
+  .tree-title, .tree-note { grid-column: 1; margin: 0 auto; }
+  .tree-title { align-self: end; margin-bottom: 36px; }
+  .tree-note { align-self: start; }
+  .christmas-tree { grid-column: 2; grid-row: 1/3; }
+  .tree-note p { min-height: 4em; }
+  .card-workshop { grid-template-columns: minmax(0,1fr); gap: 24px; max-width: 600px; }
+  .christmas-2026:has(#christmas-editor[data-editing]) fufu-pet { visibility: hidden; }
+}
+@media (max-width: 620px) {
+  .scene-inner { display: flex; flex-direction: column; padding-block: 26px 56px; }
+  .tree-title { margin-bottom: 14px; }
+  .snow-scene { background-size: 185% 60%, auto, auto; }
+  .snow-scene::before { right: 6%; top: 3%; font-size: 9px; }
+  .tree-title h1 { font-size: 33px; margin: 7px 0; }
+  .tree-title h1 small { display: inline; font-size: .84em; margin-right: 8px; letter-spacing: .04em; }
+  .tree-title h1 small::before, .tree-title h1 small::after { display: none; }
+  .tree-title p { font-size: 13px; }
+  .tree-title a { padding: 7px 17px; font-size: 13px; margin-top: 13px; outline-offset: 2px; }
+  .christmas-tree { width: min(92vw, 380px); margin-inline: auto; }
+  .tree-note { margin-top: 3px; padding: 9px 12px; width: min(88%, 380px); color: #1c365d; }
+  .tree-note i { color: #325186; }
+  .tree-note p { min-height: 3.4em; margin-top: 4px; font-size: 15px; line-height: 1.7; }
+  .tree-note span { display: none; }
+  .scene-motion { right: 10px; bottom: 10px; }
+  .card-workshop header p { font-size: 13px; }
+  .card-fields fieldset div { gap: 5px; }
+  .card-fields fieldset button { font-size: 12px; }
+  .proof-paper canvas.portrait { width: min(100%, 290px); }
+  .card-proof { font-size: 12px; }
+}
+@media (max-width: 365px) {
+  .snow-scene::before { display: none; }
+}

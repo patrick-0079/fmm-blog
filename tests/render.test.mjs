@@ -174,7 +174,7 @@ test("来信页可复制的投稿示例与说明一致，文字、作品、单�
   assert.deepEqual(example, examples[0]);
   assert.equal(examples.length, 3);
   const markdown = guide.match(/```markdown\r?\n([\s\S]*?)```/)[1];
-  const image = readFileSync(new URL("../public/images/waiting-fox.webp", import.meta.url));
+  const image = readFileSync(new URL("../public/skins/default/images/waiting-fox.webp", import.meta.url));
   for (const [i, message] of [...examples, examples[2]].entries()) {
     const folder = "content/guestbook/guide-" + i;
     mkdirSync(path(folder), { recursive: true });

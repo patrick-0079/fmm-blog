@@ -26,7 +26,7 @@
 - [内容目录说明](content/README.md)和 `scripts/content-store.mjs` 说明扫描约定。所有站点 HTML 和 `public/data/*.json` 均为生成结果。手记快照 `public/data/feed.json` 随源文件提交，用于线上差异核对。`public/app.js`、活动和来信的 JSON 以及投稿配图副本由构建生成，已忽略。
 - `scripts/prerender.mjs` 使用同一套 React 组件生成直达页。手记页保留一对 `feed:start`、`feed:end` 注释、`#entry-count` 和 `#feed-collected`。来信首页保留 `board` 和 `albums` 两对注释。
 - `public/letters/<slug>/index.html` 会被完整重写。信册移除或改名后，生成器会撤下标记和摘要均匹配的旧详情页。改路径时同步核对投稿目录、活动锚点、旧链接和文件删除清单，保留 `fmm-album` 生成标记。
-- 主导航与页脚在 `src/App.jsx`，图标在 `src/Icons.jsx`。站内链接和锚点在当前标签页打开。站外链接加 `target="_blank" rel="noopener noreferrer"`。新增页面同步核对路由、标题、描述、canonical、返回入口和桌宠唤回按钮。周年纪念页 `/anniversary/` 仅从活动纪事进入。
+- 主导航与页脚在 `src/App.jsx`，图标在 `src/skins/default/Icons.jsx`。站内链接和锚点在当前标签页打开。站外链接加 `target="_blank" rel="noopener noreferrer"`。新增页面同步核对路由、标题、描述、canonical、返回入口和桌宠唤回按钮。周年纪念页 `/anniversary/` 仅从活动纪事进入。
 - 保持无脚本时可阅读正文，保留 `hidden`、键盘焦点、可访问名称、图片替代文字与减少动态效果的处理。样式变动同时检查窄屏和桌面。
 
 ## 内容与发布边界

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { mountHome } from "../src/motion.js";
+import { mountHome } from "../src/skins/default/motion.js";
 import { mountCard } from "../src/card.js";
 import { readAlbums, readEvents } from "../scripts/content-store.mjs";
 import { routeOf } from "../src/router.js";

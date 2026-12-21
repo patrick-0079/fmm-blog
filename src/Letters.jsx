@@ -3,12 +3,12 @@ import { CollectionCover, Icon, Link, Modal, RemoteImage, normalClick } from "./
 import { dotted, groupId } from "./collections.js";
 import { Contribute, Guestbook, Wish } from "./Guestbook.jsx";
 
-export function Letters({ data: { everyday, albums }, view = {}, change, ready }) {
+export function Letters({ data: { everyday, albums }, view = {}, change, ready, season }) {
   const years = [...new Set(albums.map(album => album.date.slice(0, 4)))].sort().reverse();
   const year = years.includes(view.year) ? view.year : "";
   return <main className="wrap" id="main">
     <CollectionCover title="芙妮宝来信" icon="mail" english="Letters">给芙芙的一句话、一幅画、一封信。</CollectionCover>
-    <Guestbook entries={everyday} page={view.page} change={change} ready={ready}/>
+    <Guestbook entries={everyday} page={view.page} change={change} ready={ready} mailbox={season.pack.images.mailbox}/>
     <section className="collection album-shelf" id="albums" aria-labelledby="albums-title">
       <div className="section-head">
         <h2 id="albums-title">活动信册</h2><span className="heading-line"/>
