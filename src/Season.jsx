@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Icon, Modal, normalClick } from "./shared.jsx";
-import { skins } from "./skins.js";
+import { Icon, Link, Modal, normalClick } from "./shared.jsx";
+import { skins, fireworks } from "./skins.js";
 import {
-  christmas, preferenceKey, simulationKey, readSetting, saveSetting, journeyLimit, canTravel, resolveSeason,
+  christmas, newYear, preferenceKey, simulationKey, readSetting, saveSetting, journeyLimit, canTravel, resolveSeason,
 } from "./season.js";
 
 const display = time => time.replace("T", " ");
@@ -12,14 +12,13 @@ export function useSeason(visit, ready, path, theme) {
   const [machineOpen, setMachineOpen] = useState(false);
   // 预渲染和首次水合都不假定访客的时间或常用皮肤。
   const season = resolveSeason(ready ? choices : {});
-  const night = season.open && path === christmas.path;
+  const night = season.holiday === christmas && path === christmas.path;
   useLayoutEffect(() => {
     if (!ready) return;
     document.documentElement.dataset.skin = season.id;
     document.documentElement.toggleAttribute("data-night", night);
     document.querySelector('link[rel="icon"]').href = season.pack.icon;
-    document.querySelector('meta[name="theme-color"]').content = night ? "#102441" :
-      season.id === christmas.skin ? "#fff6e3" : theme;
+    document.querySelector('meta[name="theme-color"]').content = night ? "#102441" : season.pack.theme ?? theme;
   }, [ready, night, path, season.id, theme]);
 
   useEffect(() => {
@@ -44,6 +43,7 @@ export function useSeason(visit, ready, path, theme) {
   }, []);
 
   function prefer(preferred) {
+    if (season.open) return;
     const localError = !saveSetting("localStorage", preferenceKey, preferred);
     setChoices(current => ({ ...current, preferred, localError }));
   }
@@ -55,6 +55,21 @@ export function useSeason(visit, ready, path, theme) {
   }
   return { ...season, ...choices, night, prefer, travel, machineOpen: ready && machineOpen,
     openMachine: () => setMachineOpen(true), closeMachine: () => setMachineOpen(false) };
+}
+
+export function SpecialTicket({ season, full = false }) {
+  if (season.holiday === christmas) return <a className="special-ticket" href={christmas.path}>2026圣诞特辑 <Icon name="arrow"/></a>;
+  if (season.holiday !== newYear) return null;
+  return <Link className="special-ticket game-ticket" href={newYear.path}>
+    <img className="game-shot" src={fireworks + (full ? "finale.webp" : "midnight.webp")} width="960" height="540" alt=""/>
+    <span className="game-copy">
+      <span className="game-label"><img src={fireworks + "star.svg"} width="20" height="20" alt=""/>2027元旦特辑 · {newYear.edition}</span>
+      <strong>芙芙的跨年夜</strong>
+      {full && <span className="game-intro">穿过花拱门，去迎新小镇敲钟，再和芙芙一起放烟花吧。</span>}
+      <small>推荐用电脑或横屏平板游玩</small>
+    </span>
+    <span className="game-play">{full && "进入游戏"}<Icon name="out"/></span>
+  </Link>;
 }
 
 export function SimulationBar({ season }) {
@@ -76,23 +91,24 @@ export function SkinTools({ ready, season }) {
       setOpened(true);
     }}><Icon name="flower"/>切换皮肤</button>
     <button type="button" hidden={!ready} aria-haspopup="dialog" onClick={season.openMachine}><Icon name="clock"/>时光机</button>
-    {opened && <Modal className="skin-dialog" aria-labelledby="skin-title" onClose={() => setOpened(false)}>
+    {opened && <Modal className="skin-dialog" aria-labelledby="skin-title" aria-describedby="skin-status" onClose={() => setOpened(false)}>
       <button className="skin-close" type="button" aria-label="关闭" onClick={() => setOpened(false)}>×</button>
       <h2 id="skin-title">切换皮肤</h2>
-      <p>当前显示 <strong>{season.pack.name}</strong>{season.open && " · 活动优先"}</p>
+      <p>当前显示 <strong>{season.pack.name}</strong></p>
       <div className="skin-list">
         {Object.entries(skins).map(([id, pack]) =>
-          <button key={id} type="button" aria-pressed={season.usual === id} onClick={() => {
+          <button key={id} type="button" disabled={season.open} aria-pressed={season.id === id} onClick={() => {
             season.prefer(id);
             setSelected(id);
           }}>
             <img className={"preview-" + id} src={pack.preview} alt=""/>
             <strong>{pack.name}</strong><small>{pack.description}</small>
-            {season.usual === id && <span>✓ 常用</span>}
+            {season.id === id && <span>✓ {season.open ? "使用中" : "常用"}</span>}
           </button>)}
       </div>
-      <p role="status">{season.localError ? "浏览器未允许保存，只在本页记住选择。" :
-        selected === season.usual ? (season.open ? "已记住，活动结束后生效。" : "已记住你的常用皮肤。") :
+      <p id="skin-status" role="status">{season.open ? "活动期间暂时无法切换皮肤，常用设置保持不变。" :
+        season.localError ? "浏览器未允许保存，只在本页记住选择。" :
+        selected === season.usual ? "已记住你的常用皮肤。" :
         "常用皮肤保存在此浏览器中。限时特辑按时间开放。"}</p>
     </Modal>}
   </div>;
@@ -121,10 +137,12 @@ export function TimeMachine({ season }) {
   const valid = canTravel(input, season.visit);
   const destination = valid && resolveSeason({ visit: season.visit, preferred: season.usual, simulation: input });
   const changed = input !== season.time;
-  const showChristmas = !season.night && (season.open || canTravel(christmas.replay, season.visit));
+  const christmasOpen = season.holiday === christmas;
+  const showChristmas = !season.night && (christmasOpen || canTravel(christmas.replay, season.visit));
+  const showGame = season.holiday === newYear || canTravel(newYear.replay, season.visit);
   function enterChristmas(event) {
     if (!normalClick(event)) return;
-    if (!season.open) season.travel(christmas.replay);
+    if (!christmasOpen) season.travel(christmas.replay);
     else season.closeMachine();
   }
   return <Modal className="skin-dialog time-dialog" aria-labelledby="machine-title"
@@ -154,10 +172,15 @@ export function TimeMachine({ season }) {
           input > limit ? "不能选择本次访问当天或之后的日期。" : "请填写完整的日期和时间。"}
       </p>
     </form>
+    {showGame && <Link href={newYear.path} className="journey-game">
+      <img src={fireworks + "star.svg"} width="26" height="26" alt=""/>
+      <span>2027元旦特辑 · 芙芙的跨年夜<small>{newYear.edition}按实际时间运行，时光机只影响本站。</small></span>
+      <Icon name="out"/>
+    </Link>}
     {showChristmas && <a href={christmas.path} className="journey-link" onClick={enterChristmas}>
       <Icon name="calendar"/>
-      <span>{season.open ? "进入" : "重温"}2026圣诞特辑</span>
-      {!season.open && <small>12 月 25 日</small>}
+      <span>{christmasOpen ? "进入" : "重温"}2026圣诞特辑</span>
+      {!christmasOpen && <small>12 月 25 日</small>}
       <Icon name="arrow"/>
     </a>}
     <div className="journey-origin">

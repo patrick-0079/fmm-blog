@@ -1,0 +1,161 @@
+:root[data-skin="new-year-2027"] {
+  --paper: #fbf8f6;
+  --ink: #343453;
+  --muted: #68637a;
+  --green: #434d87;
+  --teal: #2d345e;
+  --rose: #a54562;
+  --line: #dcd7e5;
+  --midnight: #171e45;
+  --gold: #ffdc9c;
+  --new-year-tape: repeating-linear-gradient(55deg, #505991c9 0 5px, #fff4d4e0 5px 9px, #ed9bb2cf 9px 14px, #fff4d4e0 14px 18px);
+}
+[data-skin="new-year-2027"] {
+  & fufu-pet::part(headwear) { background: url("party-hat.svg") center / contain no-repeat; }
+  & body {
+    background: linear-gradient(155deg, #e7e8fa91, transparent 36%, #ffe8e169) top / 100% 860px no-repeat,
+      radial-gradient(#76639913 .65px, transparent .85px) 0 0 / 6px 6px, var(--paper);
+  }
+
+  /* 深色的页眉和页脚围住浅色信纸，保留信册和周年页原有的配色。 */
+  & .masthead, & footer {
+    background: radial-gradient(ellipse at 74% 100%, #31376570, transparent 65%), var(--midnight);
+    border-color: #dbb68475;
+    color: #fff4da;
+  }
+  & .brand-mark {
+    color: #ffedbd;
+    background: #313b72;
+    border-color: #e5bf81;
+    box-shadow: inset 0 0 0 3px #313b72, inset 0 0 0 4px #d4a8699c;
+  }
+  & .brand-mark > span { color: var(--gold); }
+  & .brand-type i, & .footer-inner .icon, & .masthead nav a[aria-current] { color: var(--gold); }
+  & .masthead nav a, & .footer-inner, & .footer-actions [data-pet-restore] { color: #f4efff; }
+  & .masthead nav a[aria-current]::after {
+    background: linear-gradient(90deg, #e59ab5, var(--gold));
+  }
+  & .space-link {
+    color: #ffedc8;
+    background: #fae3ff0a;
+    border-radius: 24px;
+    border-color: #f7dca966;
+  }
+  & .space-link:hover { background: #fff2cb1c; }
+  & .skin-tools > button { color: var(--gold); }
+  & :is(.masthead nav, .footer-inner) :is(a,button):not(dialog *):hover { color: #ffb7c9; }
+  & :is(.masthead, .footer-inner) :is(a,button):focus-visible { outline-color: var(--gold); }
+  & .simulation { background: #3b4374; }
+  & .skin-dialog { background: #fffcf9; }
+  & .skin-dialog button:focus-visible { outline-color: var(--green); }
+  & .machine-clock { color: var(--midnight); }
+  & .game-ticket {
+    text-align: left;
+    text-shadow: none;
+    overflow: hidden;
+    background: #171f4a;
+    border: 1px solid #ffd493b8;
+    color: #fff4d9;
+    border-radius: 16px;
+    isolation: isolate;
+    position: relative;
+  }
+  & .game-ticket:hover { filter: none; border-color: var(--gold); }
+  & .game-label, & .game-play { display: flex; align-items: center; gap: 7px; }
+  & .game-label { color: var(--gold); letter-spacing: .07em; font-size: 12px; }
+  & .game-copy strong { display: block; font: 700 21px/1.4 var(--serif); letter-spacing: .075em; }
+  & .game-copy small { display: block; font: 400 11px/1.6 "Microsoft YaHei", "PingFang SC", sans-serif; color: #dcdcf6; }
+  & .game-shot { object-fit: cover; }
+  & .game-play { color: var(--midnight); background: linear-gradient(120deg, #fff0c5, #ffc994); }
+  & .game-ticket:hover .game-play { background: #fff2ce; }
+  & .events .game-ticket {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    margin-top: 22px;
+    gap: 17px;
+    padding: clamp(22px, 3.2vw, 44px);
+    background: url("stars.svg") left top / 450px auto, var(--midnight);
+    box-shadow: 0 6px 18px #181c451a;
+  }
+  & .events .game-shot {
+    position: absolute;
+    z-index: -1;
+    height: 100%;
+    width: 56%;
+    right: 0;
+    mask-image: linear-gradient(90deg, transparent, black 25%);
+  }
+  & .events .game-copy { width: 47%; }
+  & .events .game-copy strong { margin-top: 9px; font-size: clamp(27px, 3.1vw, 42px); }
+  & .events .game-intro { display: block; margin-block: 9px 5px; font-weight: 400; line-height: 1.8; text-wrap: balance; }
+  & .events .game-copy small { font-size: 12px; }
+  & .events .game-play { padding: 10px 18px; border-radius: 22px; width: fit-content; }
+  @media (max-width: 700px) {
+    & .events .game-ticket { padding: 0 0 20px; gap: 10px; }
+    & .events .game-shot {
+      position: static;
+      width: 100%;
+      height: auto;
+      mask-image: linear-gradient(black 76%, transparent);
+    }
+    & .events .game-copy { padding-inline: 20px; width: auto; }
+    & .events .game-play { margin-left: 20px; }
+  }
+  & .clock-face {
+    background: url("fireworks.svg") right -36px top -45px / 160px no-repeat,
+      linear-gradient(140deg, var(--midnight), #47447a);
+  }
+
+  & .section-head :is(h1,h2), & .profile-heading, & .more, & .all-updates { color: var(--teal); }
+  & .section-head .icon, & .profile-heading .icon, & .entry-read { color: var(--rose); }
+  & .heading-line {
+    position: relative;
+    background: linear-gradient(90deg, #d3a26e, #d2b8bb80);
+  }
+  & .heading-line::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(56px, 100%);
+    aspect-ratio: 84 / 64;
+    background: url("spark.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  & :is(.entry-card, .event, .wish, .profile, .more, .entry-reader, .growth, .skin-dialog) {
+    border-color: var(--line);
+  }
+  & :is(.entry-card, .event, .wish, .profile) { box-shadow: 0 4px 14px #3834590a; }
+  & :is(.entry-card, .event, .more) { background: #fffefd; }
+  & .entry-card:hover, & .event:target { border-color: #9996bc; }
+  & .entry-copy blockquote, & .event-copy blockquote { color: #453f55; }
+  & .filters button, & .live-link { background: #ffffffa8; color: var(--green); border-color: #cbc9df; }
+  & :is(.filters button, .live-link, .more):hover { background: #e8e9f7; }
+  & .filters button[aria-pressed=true], & .preview-actions .read-button {
+    color: white; background: var(--green); border-color: var(--green);
+  }
+  & .profile {
+    background: repeating-linear-gradient(0deg, transparent 0 18px, #8b92c21c 18px 19px),
+      linear-gradient(130deg, #f2f3ff, #fbecef);
+  }
+  & .profile-heading, & .letter-tabs { border-color: #c6bfd9; }
+  & .profile-id div > span, & .sort, & .month-select { color: var(--muted); }
+  & .event time, & .type, & .preview-actions, & .close-preview {
+    color: var(--green); background-color: #ebedf9; border-color: #b5b3d3;
+  }
+  & .entry-dateline {
+    color: var(--teal);
+    background: url("spark.svg") right -11px top -8px / min(32%, 63px) no-repeat,
+      repeating-linear-gradient(0deg, transparent 0 20px, #949ac126 20px 21px),
+      linear-gradient(130deg, #e5eafa, #faedf1);
+  }
+  & .entry-dateline .icon { color: var(--rose); }
+  & .event[data-kind="节日企划"] time, & [data-type=video] .type {
+    color: #953c59; background-color: #fce6ed; border-color: #ebbfcb;
+  }
+  & .wish::before, & .event-art::after, & .tape { background: var(--new-year-tape); }
+  & .letter-tabs :is(a[aria-current],a:hover) { color: var(--green); }
+  & .letter-tabs a[aria-current]::after { background: var(--green); }
+}

@@ -2,21 +2,30 @@ import { useEffect } from "react";
 import { Icon } from "./shared.jsx";
 import { Autograph, HomePattern, JournalDesk, TheatreTicket, Envelope } from "./skins/default/HomeDecor.jsx";
 import { AccountStats } from "./AccountStats.jsx";
+import { newYear } from "./season.js";
+import { SpecialTicket } from "./Season.jsx";
 
 export function Home({ data, ready, season }) {
   useEffect(season.pack.mountHome, [season.pack.mountHome]);
   const { chapters } = season.pack;
+  const fireworks = season.id === newYear.skin;
   return <main id="main">
     <section className="intro" aria-labelledby="nemu-title">
       <HomePattern/>
+      {fireworks && <div className="new-year-sky" aria-hidden="true">
+        <span><i/></span><span><i/></span><span><i/></span><span><i/></span>
+      </div>}
       <div className="welcome">
-        <p className="eyebrow"><span className="spark"></span><span lang="en">Bilibili Virtual Streamer</span><span className="spark"></span></p>
+        <p className="eyebrow"><span className="spark"></span>
+          <span lang="en">{fireworks ? "Happy New Year 2027" : "Bilibili Virtual Streamer"}</span>
+          <span className="spark"></span>
+        </p>
         <h1 id="nemu-title">芙眠眠
           <Autograph/>
         </h1>
-        <p className="invitation">要一起来收集温暖日常的碎片吗？</p>
+        <p className="invitation">{fireworks ? "元旦快乐！新的一年，也要常常见面呀。" : "要一起来收集温暖日常的碎片吗？"}</p>
         <AccountStats samples={data.samples} ready={ready}/>
-        {season.open && <a className="special-ticket" href="/christmas-2026/">2026圣诞特辑 <Icon name="arrow"/></a>}
+        <SpecialTicket season={season}/>
         <div className="welcome-actions">
           <a className="primary-link" href="/journal/">翻开手记 <Icon name="arrow"/></a>
           <a className="live" href="https://live.bilibili.com/1923359481" target="_blank" rel="noopener noreferrer"><Icon name="broadcast"/>去直播间</a>

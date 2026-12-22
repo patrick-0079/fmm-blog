@@ -27,6 +27,28 @@
 4. 手记与活动的部分缩略图来自 B 站，部分火漆印来自周年站。保留外部图片的 `referrerpolicy="no-referrer"`，检查图片加载失败时文字和链接仍可阅读。站点图标另见 [favicon.svg](../public/skins/default/favicon.svg)。
 5. 芙芙的头像来自 [B 站主页](https://space.bilibili.com/3546844953054084)，页面直接加载 `/bfs/face/` 缩略图，由 [RemoteImage](../src/shared.jsx) 处理加载失败。换头像后需要手动核对手记资料、动态预览、周年页及 [信册数据](../content/letters/) 中的链接。活动专属邮票使用相应的动态配图。
 
+## 元旦跨年花火
+
+元旦皮肤的静态资源放在 [new-year-2027](../public/skins/new-year-2027/)。首页与换肤预览使用同一张 [1774 × 887 湖畔插画](../public/skins/new-year-2027/lake.webp)。小屏优先保留右下角的长椅。烟花、余烬、星光、邮票和原版桌宠的派对帽为独立 SVG。
+
+游戏素材取自本机 `fmm-2027-new-year` 的《芙芙的跨年夜》。选用 `artifacts/stills/` 中没有调试界面的实机画面，经 FFmpeg 等比转成 960 × 540 WebP。只需本仓库中的副本即可构建博客。
+
+| 游戏原文件 | 博客用途 |
+| --- | --- |
+| `midnight.jpg` | [首页游戏入口](../public/skins/new-year-2027/midnight.webp)，芙芙与零点烟花 |
+| `town-show.jpg` | [活动纪事票根](../public/skins/new-year-2027/town-show.webp)，钟楼和爱心烟花 |
+| `finale.jpg` | [活动纪事横幅](../public/skins/new-year-2027/finale.webp)，花园大屏 |
+| `public/star.svg` | [像素爱心](../public/skins/new-year-2027/star.svg)，用于游戏入口与时光机 |
+
+<details>
+<summary>湖畔插画的内置 ImageGen 提示词</summary>
+
+> Use case: illustration-story. Make a single full-bleed panoramic 2:1 landscape illustration for a cozy Japanese illustrated journal's New Year's Eve home page. Cinematic ultra-wide establishing shot, immersive and tender. A spectacular silent starry winter night above a tiny snow-covered lakeside hillside town. Crucial composition for web layout: the upper 70 percent of the entire image is deep clear ink indigo night sky, dark and open all across, especially the very center where a heading will later go. Subtle scattered twinkling pinprick stars, several small glinting gold four-point stars, very faint gauzy wisps at the edges only. No moon, no fireworks (will be animated separately), no milky way. Horizon very low, around y=78%. Far below across the bottom quarter, rich luminous blue-violet hills and a magical miniature European town, a charming snow-capped clock tower on the LEFT, honey-lit windows and twinkling streetlamps, warm reflections on dark water. Sparse feathery snow-dusted fir trees along far left and right edges, low warm glow on the horizon.
+>
+> On the snowy overlook in the lower RIGHT corner only, about x=82%, a small adorable chibi girl and her even smaller plump orange fox with a fluffy white tipped tail are sitting side by side on a wooden bench, seen from BEHIND, gazing up towards the left at the immense sky, backs to us. Girl has an iconic silhouette of fluffy candyfloss light pink long hair with slightly flipped outward side locks and one loopy stray hair at the crown, a tiny hollow raspberry heart barrette on the side, rosy red scarf blowing gently to the right, warm ivory winter coat, dark little boots. Amber glow of a little vintage lantern in the snow beside them, sparkling warm rimlight on her pink hair and fox. Keep this group on the right, their height about one third of canvas height, both heads fully in frame. No faces looking at camera. Charming warmth against the deep ultramarine. Fine handcrafted gouache and colored pencil on subtly grainy smooth paper, exquisite storybook anime background painting, delicate detailed brushstrokes, layered depth, saturated jewel blues and purples with glowing apricot contrasts, high quality art print. The scene spans edge to edge. Absolutely no lettering, numerals, watermark, UI, frame or border.
+
+</details>
+
 ## 字体与署名
 
 | 字体文件 | CSS 字体名 | 入口 |

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="midnight">
+      <stop stop-color="#665692"/><stop offset=".31" stop-color="#9e8bd5"/>
+      <stop offset=".6" stop-color="#605298"/><stop offset="1" stop-color="#393261"/>
+    </linearGradient>
+    <linearGradient id="satin">
+      <stop stop-color="#e77493"/><stop offset=".25" stop-color="#ffd5cc"/>
+      <stop offset=".57" stop-color="#ff9fad"/><stop offset="1" stop-color="#bc557d"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".75" y2=".9">
+      <stop stop-color="#ffd180"/><stop offset=".42" stop-color="#fff8cc"/>
+      <stop offset=".76" stop-color="#ffc370"/><stop offset="1" stop-color="#d68557"/>
+    </linearGradient>
+    <path id="star" d="M0-19L6-7L19-5L9 5L12 18L0 12L-12 18L-9 5L-19-5L-6-7Z"/>
+  </defs>
+  <path d="M207 139C179 146 208 163 190 176L200 173L205 181C219 161 195 154 218 143Z" fill="url(#satin)" stroke="#b75c80" stroke-width="1.5"/>
+  <path d="M208 143Q204 156 216 163" stroke="#de9864" stroke-width="3"/>
+  <use href="#star" transform="translate(217 166) rotate(15) scale(.48)" fill="url(#gold)" stroke="#cb8660" stroke-width="3"/>
+  <g transform="translate(248 118) rotate(-24)">
+    <path d="M-46 2Q-10 25 44 6L47-3H-46Z" fill="#9e557a" opacity=".24"/>
+    <path d="M-49-4L-3-96Q0-102 3-96L49-4Q0 13-49-4Z" fill="url(#midnight)"/>
+    <path d="M-40-22Q-1-22 27-48L19-64Q-2-45-31-40Z" fill="url(#satin)" stroke="#ffdf9b" stroke-width="2.5"/>
+    <path d="M-49-4L-3-96Q0-102 3-96L49-4" stroke="#5b497c" stroke-width="2.4"/>
+    <path d="M-12-69Q-7-67-4-61Q-2-67 4-69Q-2-71-4-78Q-6-71-12-69M7-22Q15-20 16-12Q18-20 25-22Q17-24 16-34Q14-24 7-22" fill="#fff5ba"/>
+    <g fill="#fff8e2">
+      <circle cx="-15" cy="-56" r="2.4"/><circle cx="-20" cy="-15" r="2.8"/><circle cx="32" cy="-15" r="2"/>
+    </g>
+    <path d="M-45-12Q2 3 45-12C53-15 58-1 49 3Q0 20-49 3C-58-1-53-15-45-12Z" fill="url(#gold)" stroke="#c57e62" stroke-width="1.8"/>
+    <path d="M-46-6Q-32-1-6 0" stroke="#fffef1" stroke-width="4"/>
+    <g transform="translate(0 -98) rotate(13)">
+      <use href="#star" fill="url(#gold)" stroke="#bf7753" stroke-width="2"/>
+      <path d="M0-17V1L-17-4L-5-6ZM17-4L0 1L11 16L8 4Z" fill="#fffbd7"/>
+      <path d="M0 1L-11 16L0 11L11 16Z" fill="#f7b258"/>
+    </g>
+  </g>
+</svg>

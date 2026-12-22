@@ -94,13 +94,13 @@ function Tree() {
 
 export function Christmas({ season, ready }) {
   const ended = ready && season.visit >= christmas.until;
-  if (!season.open) return <main id="main" className="wrap time-page">
+  if (season.holiday !== christmas) return <main id="main" className="wrap time-page">
     <div className="machine">
-      <div className="clock-face"><Icon name="calendar"/><strong>2026.12.20 — 12.30</strong></div>
+      <div className="clock-face"><Icon name="calendar"/><strong>2026.12.20 — 12.26</strong></div>
       <div className="clock-controls">
         <i lang="en">Nemu Journal　/　Christmas</i>
         <h1>2026圣诞特辑</h1>
-        <p>{ready ? "当前时间不在特辑开放期内。" : "请启用 JavaScript 来查看限时特辑。"}特辑于北京时间 2026 年 12 月 20 日 00:00 开启，12 月 31 日 00:00 关闭。</p>
+        <p>{ready ? "当前时间不在特辑开放期内。" : "请启用 JavaScript 来查看限时特辑。"}特辑于北京时间 2026 年 12 月 20 日 00:00 开启，12 月 27 日 00:00 关闭。</p>
         {ended && <p>把时光机调到圣诞节，就能回来拆礼物、写贺卡。</p>}
         <div className="journey-row">
           {ended && <button type="button" className="season-button" aria-haspopup="dialog" onClick={season.openMachine}>

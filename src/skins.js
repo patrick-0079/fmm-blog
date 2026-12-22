@@ -3,6 +3,7 @@ import { mountHome } from "./skins/default/motion.js";
 // 每个包声明自己提供的资源。未覆盖的装饰、桌宠图层和基础样式沿用默认包。
 const base = "/skins/default/";
 export const winter = "/skins/christmas-2026/";
+export const fireworks = "/skins/new-year-2027/";
 export const defaultSkin = {
   name: "默认皮肤", description: "花瓣与手记",
   mountHome,
@@ -41,6 +42,7 @@ export const skins = {
   "christmas-2026": {
     ...defaultSkin,
     name: "2026圣诞皮肤", description: "暖冬手记",
+    theme: "#fff6e3",
     icon: winter + "favicon.svg", preview: winter + "nemu.webp",
     chapters: {
       diary: { photo: winter + "nemu.webp", caption: "Sweet December" },
@@ -51,6 +53,21 @@ export const skins = {
       [winter + "theme.css"]: [],
       [winter + "chapters.css"]: ["home"],
       [winter + "special.css"]: ["christmas-2026"],
+    },
+  },
+  "new-year-2027": {
+    ...defaultSkin,
+    name: "2027元旦皮肤", description: "跨年花火",
+    theme: "#171e45",
+    icon: fireworks + "favicon.svg", preview: fireworks + "lake.webp",
+    chapters: {
+      diary: { photo: fireworks + "lake.webp", caption: "Nemu · 2027.01.01" },
+      theatre: { poster: fireworks + "town-show.webp", subtitle: "Happy 2027" },
+      post: { stamp: fireworks + "stamp.svg" },
+    },
+    styles: {
+      [fireworks + "theme.css"]: [],
+      [fireworks + "home.css"]: ["home"],
     },
   },
 };

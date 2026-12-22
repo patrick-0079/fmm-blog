@@ -1,5 +1,6 @@
 import { CollectionCover, Icon, Link, isExternal, RemoteImage, space } from "./shared.jsx";
 import { dotted, eventsView } from "./collections.js";
+import { SpecialTicket } from "./Season.jsx";
 
 function Event({ item, hidden }) {
   const source = item.links.find(link => link.excerpt);
@@ -31,7 +32,7 @@ export function Events({ data: events, ready, season, view, change }) {
     <CollectionCover title="活动纪事" icon="calendar" english="Events">
       从第一次开播到周年夜，翻翻芙芙的节目单、海报和直播后记。
     </CollectionCover>
-    {season.open && <a className="special-ticket" href="/christmas-2026/">2026圣诞特辑 <Icon name="arrow"/></a>}
+    <SpecialTicket season={season} full/>
     <section id="collection" className="collection" aria-label="历次活动">
       <div className="collection-tools" hidden={!ready}>
         <div className="filters" role="group" aria-label="筛选活动">

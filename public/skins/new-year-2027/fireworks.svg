@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-160 -160 320 320">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#fff9bc" stop-opacity=".96"/><stop offset=".045" stop-color="#ffce65" stop-opacity=".56"/>
+      <stop offset=".32" stop-color="#ff955a" stop-opacity=".16"/><stop offset=".78" stop-color="#ff6697" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ec597e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="0" y1="-4" x2="0" y2="-136">
+      <stop stop-color="#ffe175" stop-opacity=".08"/><stop offset=".36" stop-color="#ff9471" stop-opacity=".56"/>
+      <stop offset=".82" stop-color="#ffcb79"/><stop offset="1" stop-color="#fffed0"/>
+    </linearGradient>
+    <g id="fan" fill="none" stroke-linecap="round">
+      <path d="M0-13Q3-87 0-134M1-3Q9-64 9-95M3-21Q18-94 22-124M6-17Q27-81 29-103M4-8Q39-102 41-116"
+            stroke="url(#tail)" stroke-width="1.55"/>
+      <path d="M3-36L5-113M7-33L25-107M10-35L38-122M15-37L38-87" stroke="#ffad9c" stroke-width="1.1" stroke-dasharray="5 6 .5 4"/>
+      <path d="M0-136v-2M9-97v-1M22-126v-2M29-105v-1M42-118v-2" stroke="#fffbd2" stroke-width="3.2"/>
+      <path d="M3-144l.1-.1M15-113v-1M20-136v-.1M30-118v-.1M37-97v-.1M49-125v-.1M-3-77v-.2M-2-94v-.1" stroke="#ffe69d" stroke-width="2"/>
+      <path d="M2-8L19-60M2-18L6-49" stroke="#fff7b5" stroke-width="1.3" stroke-dasharray="1 4 7 3"/>
+    </g>
+    <g id="quarter">
+      <use xlink:href="#fan"/><use xlink:href="#fan" transform="rotate(22.5) scale(.92)"/>
+      <use xlink:href="#fan" transform="rotate(45) scale(1.02)"/><use xlink:href="#fan" transform="rotate(67.5) scale(.96)"/>
+    </g>
+    <g id="burst">
+      <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90) scale(.95)"/>
+      <use xlink:href="#quarter" transform="rotate(180) scale(1.02)"/><use xlink:href="#quarter" transform="rotate(270) scale(.97)"/>
+    </g>
+  </defs>
+  <circle r="158" fill="url(#glow)"/>
+  <use xlink:href="#burst"/>
+  <use xlink:href="#burst" transform="rotate(11) scale(.54)" opacity=".76"/>
+  <circle r="4" fill="#fffed3"/>
+</svg>
