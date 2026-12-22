@@ -59,6 +59,6 @@ npm run dev
 
 ## 许可与素材
 
-网页代码采用 [MIT 许可证](LICENSE)。中文标题使用 Noto Serif SC 字体子集，依 [SIL Open Font License 1.1](public/skins/default/fonts/OFL.txt) 分发。B 站原文、配图、视频、投稿及芙眠眠的角色形象等权利归各自权利人所有。
+网页代码采用 [MITNC-1.0 许可证](LICENSE)。中文标题使用 Noto Serif SC 字体子集，依 [SIL Open Font License 1.1](public/skins/default/fonts/OFL.txt) 分发。B 站原文、配图、视频、投稿及芙眠眠的角色形象等权利归各自权利人所有。
 
 博客封面、小狐狸、周年花束和[圣诞角色图](doc/christmas-assets.md)由 ImageGen 绘制。[素材与字体说明](doc/assets.md)收录了角色参考图的本地位置、插画提示词、图片尺寸和替换时的检查项。

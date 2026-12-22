@@ -37,7 +37,7 @@
 
 项目使用 Noto Serif SC 子集。换标题后，先在浏览器检查实际渲染字体和断行。子集没有覆盖的文字会使用后备字体。花笺画布另有自己的字体列表，修改页面 CSS 后还要核对 [card.js](../src/card.js) 导出的 PNG。
 
-保留字体随附的 [OFL.txt](../public/skins/default/fonts/OFL.txt)。[MIT 许可证](../LICENSE)适用于网页代码。使用角色参考、插画、原文、视频、投稿和外站素材时，分别核对来源及可公开范围。
+保留字体随附的 [OFL.txt](../public/skins/default/fonts/OFL.txt)。[MITNC-1.0 许可证](../LICENSE)适用于网页代码。使用角色参考、插画、原文、视频、投稿和外站素材时，分别核对来源及可公开范围。
 
 ## 角色参考
 
