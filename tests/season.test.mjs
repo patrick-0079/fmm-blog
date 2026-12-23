@@ -28,7 +28,7 @@ test("圣诞和元旦皮肤与特辑按北京时间衔接，次年不重复", ()
 });
 
 test("元旦期间及重温时开放跨年联机游戏入口，手选元旦皮肤只换肤", () => {
-  assert.equal(newYear.path, "https://mutilplayer.2027-new-year.xn--nemu-k77ja176r.space/");
+  assert.equal(newYear.path, "https://multiplayer.2027-new-year.xn--nemu-k77ja176r.space/");
   assert.equal(newYear.replay, "2027-01-01T00:00");
   const preferred = "christmas-2026", visit = "2027-01-07T00:00";
   for (const choices of [{ visit: newYear.replay }, { visit, simulation: newYear.replay }]) {

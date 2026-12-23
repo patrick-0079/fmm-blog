@@ -1,7 +1,7 @@
 import { skins } from "./skins.js";
 
 const gameEditions = {
-  multiplayer: { edition: "联机版", path: "https://mutilplayer.2027-new-year.xn--nemu-k77ja176r.space/" },
+  multiplayer: { edition: "联机版", path: "https://multiplayer.2027-new-year.xn--nemu-k77ja176r.space/" },
   solo: { edition: "单机版", path: "https://2027-new-year.xn--nemu-k77ja176r.space/" },
 };
 
